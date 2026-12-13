@@ -18,6 +18,11 @@ async def main():
       """열린 창(대화·휴대폰·일지·문제)을 처리. 아무 창도 없으면 반환"""
       shot=0
       for _ in range(limit):
+        if await pg.is_visible('#mg'):
+          name=await pg.inner_text('#mgt')
+          if name not in seen_mg:
+            seen_mg.append(name);await W(300);await pg.screenshot(path=SH+f'5{len(seen_mg)}_mg.png')
+          await pg.evaluate('window.__mg&&window.__mg.solve&&window.__mg.solve()');await W(300);continue
         if await pg.is_visible('#ws'):
           await pg.click('#wsok');await W(80);continue
         if await pg.is_visible('#phone'):
@@ -44,6 +49,7 @@ async def main():
         await W(100)
       return 'timeout'
     wrong_once={'v':0}
+    seen_mg=[]
     async def solve():
       tx=await pg.inner_text('#qtx')
       q=await pg.evaluate('''t=>{for(const k in Q)for(const q of Q[k])if(q.tx===t)return q;return null}''',tx)
@@ -109,6 +115,6 @@ async def main():
       r=await pump()
     await W(800);await pg.screenshot(path=SH+'91_final.png')
     print('END',await pg.evaluate('window.__END'),'ws',await pg.evaluate('window.__wsLog'),'gauge',await pg.evaluate('__S.gauge'))
-    print('ERRS',errs)
+    print('MG',seen_mg);print('ERRS',errs)
     await b.close()
 asyncio.run(main())

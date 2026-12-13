@@ -96,6 +96,22 @@ button{font-family:inherit;cursor:pointer;border:none}
 .chip.used{opacity:.3}
 .slots{display:flex;gap:12px;justify-content:center;margin-top:8px}
 .slots div{min-width:180px;height:64px;border:3px dashed #999;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:#f5f5f5}
+
+/* 미니게임 */
+#mg{z-index:57;background:rgba(0,0,0,.55)}
+#mgbar{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:rgba(10,20,14,.9);border:3px solid #ffd54a;border-radius:20px;padding:10px 30px;text-align:center;min-width:900px}
+#mgbar h3{margin:0;font-size:38px;color:#ffd54a}
+#mgbar p{margin:4px 0 0;font-size:26px;color:#e8f5e0}
+#mgbody{position:absolute;inset:0;top:200px}
+.tile{position:absolute;border:3px solid #333;cursor:pointer;background-repeat:no-repeat;transition:left .2s,top .2s}
+.tile.sel{border-color:#ffd54a;box-shadow:0 0 0 6px #ffd54a}
+.bitem{position:absolute;width:210px;height:150px;border-radius:22px;background:#fff8e0;border:5px solid #b07a00;color:#222;font-size:30px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .4s}
+.bitem .e{font-size:64px;line-height:1}
+.mgbtn{position:absolute;font-size:52px;font-weight:900;border-radius:26px;border:none;padding:28px 64px}
+.lane{position:absolute;bottom:0;width:6px;background:rgba(255,255,255,.25)}
+.pf{position:absolute;cursor:pointer;transform-origin:50% 100%}
+.pf.found{filter:drop-shadow(0 0 0 #f00) drop-shadow(0 0 12px #f33)}
+.ring{position:absolute;border:8px solid #ff3b3b;border-radius:50%;pointer-events:none;animation:pop .3s}
 /* HUD */
 #hud{z-index:30;pointer-events:none}
 #gauge{position:absolute;left:24px;top:20px;width:420px;background:rgba(0,0,0,.7);border-radius:16px;padding:10px 16px;border:2px solid #6c6}
@@ -269,6 +285,19 @@ button{font-family:inherit;cursor:pointer;border:none}
   <div style="text-align:center"><button id="hok" class="btn" disabled>읽는 중…</button></div>
 </div></div>
 
+<div id="mg" class="layer hide"><div id="mgbody"></div><div id="mgbar"><h3 id="mgt"></h3><p id="mgd"></p></div></div>
+<div id="tcorner" style="position:absolute;left:0;bottom:0;width:56px;height:56px;z-index:300"></div>
+<div id="tmenu" class="layer hide" style="z-index:310;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center">
+ <div style="width:1100px;background:#f4f1e8;color:#222;border-radius:26px;padding:30px 40px;text-align:center">
+  <h2 style="margin:0 0 14px;font-size:40px">👩‍🏫 선생님 메뉴</h2>
+  <div id="tlock"><input id="tpw" type="password" inputmode="numeric" autocomplete="off" style="font-size:44px;width:320px;text-align:center;padding:10px;border-radius:14px;border:4px solid #888"> <button class="btn" id="tpwok">확인</button><div id="tmsg" style="font-size:26px;color:#c33;min-height:36px;margin-top:8px"></div></div>
+  <div id="tbtns2" class="hide">
+   <p style="font-size:26px;margin:0 0 14px">누르면 그 구역부터 바로 시작해요. 앞 구역 친구·재료는 모두 구한 것으로 처리돼요.</p>
+   <div id="tjump" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px"></div>
+  </div>
+  <div style="margin-top:16px"><button class="btn gray" id="tclose">닫기</button></div>
+ </div>
+</div>
 <div id="black" class="layer"></div>
 <div id="scare" class="layer"><div id="flash"></div></div>
 <div id="endc" class="layer hide"></div>
@@ -566,9 +595,10 @@ async function popScare(src,txt,{from='bottom',x=800,h=900,voice,flip}={}){
 /* ===== 구역 플레이 ===== */
 async function playZone(k){
   const z=ZONES[k];setScene(z.bg,'📍 '+z.name);show('#hud');hide('#map');
-  const fr=spr(z.fz+'.webp',z.fx,z.fy,z.fh2,'sway zgreen',z.flip);fr.id='friend';
+  let fr=spr(z.fz+'.webp',z.fx,z.fy,z.fh2,'sway zgreen',z.flip);fr.id='friend';
   await sleep(500);
   await SCARE[k]();
+  if(BEFORE[k]){await BEFORE[k]();fr=$('#friend')}
   await say('',`${z.name}이다. 저기… <b>${z.friend}</b>이(가) 좀비가 되어 흐느적거리고 있다!\n문제를 맞히면 정신이 돌아올지도 몰라. ${z.friend}을(를) 눌러 보자.`,{nows:true,btn:'알겠어'});
   const mind=el('div','mind');const qs=Q[k];qs.forEach(()=>mind.appendChild(el('i')));
   mind.style.left=z.fx+'px';mind.style.top=(z.fy-z.fh2-50)+'px';$('#sprites').appendChild(mind);
@@ -590,9 +620,118 @@ async function playZone(k){
   const msgs=[{t:`${z.friend} 구했구나! 잘했어 👍 재료 <b>${z.item.n}</b> 꼭 챙겨.`},{page:1,t:`교무수첩 ${pages[k]}쪽: 「${z.item.n} — 번호 ${z.item.num}. 치료제 재료는 모두 5개. 다 모으면 과학 준비실로!」`},{t:`남은 재료: ${5-S.items.length}개`,nows:true,last:true}];
   plog(msgs);await phone(msgs);
   await say('',`${z.friend}은(는) 교실에 숨어 있기로 했다. 이제 지도로 돌아가자.`,{nows:true,btn:'지도 보기'});
-  if(S.clearedCount===3&&!S.bitten){await bite()}
+  saveGame();
+  if(S.clearedCount===3&&!S.bitten){await bite();saveGame()}
   openMap();
 }
+
+
+/* ===== 미니게임 (짧고, 실패해도 바로 다시) ===== */
+function mgOpen(t,d){show('#mg');$('#mgt').textContent=t;$('#mgd').innerHTML=d;const b=$('#mgbody');b.innerHTML='';window.__mg={};return b}
+function mgClose(){hide('#mg');$('#mgbody').innerHTML='';window.__mg=null;window.__mgAuto=false}
+async function mgWin(msg){sfx.heal();$('#mgd').innerHTML='🎉 <b>'+msg+'</b>';await sleep(T0?0:1200);mgClose()}
+
+// 1) 찢긴 교무수첩 조각 맞추기 (교실)
+function mgJigsaw(){return new Promise(res=>{
+  setScene('classroom.webp','📍 우리 교실');const body=mgOpen('🧩 찢긴 교무수첩 맞추기','두 조각을 차례로 누르면 자리가 바뀌어요. 글씨가 바르게 읽히게 맞춰 보자!');
+  const W=900,H=540,cols=3,rows=2,tw=W/cols,th=H/rows;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#f4ecd0';c.fillRect(0,0,W,H);c.strokeStyle='#c9b98d';c.lineWidth=2;for(let y=90;y<H;y+=60){c.beginPath();c.moveTo(30,y);c.lineTo(W-30,y);c.stroke()}
+  c.strokeStyle='#d66';c.beginPath();c.moveTo(80,0);c.lineTo(80,H);c.stroke();
+  c.fillStyle='#223';c.font='bold 46px sans-serif';c.fillText('📓 교무수첩 1쪽',110,70);
+  c.font='bold 34px sans-serif';c.fillStyle='#333';
+  ['좀비 바이러스 치료제 만들기!','재료 5개: 반 친구들이 1개씩 가지고 있음','친구들은 과학 문제를 맞히면 돌아옴','다 모으면 과학 준비실로 →  - 가람 -'].forEach((t,i)=>c.fillText(t,110,140+i*90));
+  c.fillStyle='#c00';c.font='bold 56px sans-serif';c.fillText('★',820,500);
+  const url=cv.toDataURL();const ox=350,oy=60;
+  const order=[...Array(cols*rows).keys()];let pos=shuffle(order);while(pos.every((v,i)=>v===i))pos=shuffle(order);
+  const tiles=order.map(i=>{const t=el('div','tile');t.style.width=tw+'px';t.style.height=th+'px';t.style.backgroundImage=`url(${url})`;t.style.backgroundSize=`${W}px ${H}px`;t.style.backgroundPosition=`-${(i%cols)*tw}px -${Math.floor(i/cols)*th}px`;body.appendChild(t);return t});
+  const place=()=>tiles.forEach((t,i)=>{const p=pos.indexOf(i);t.style.left=(ox+(p%cols)*tw)+'px';t.style.top=(oy+Math.floor(p/cols)*th)+'px'});
+  place();let sel=null;
+  const check=async()=>{if(pos.every((v,i)=>v===i)){tiles.forEach(t=>{t.style.border='0'});await mgWin('수첩 1쪽 완성! 가람쌤 계획을 알아냈다');res()}};
+  tiles.forEach((t,i)=>t.onclick=()=>{if(sel===null){sel=i;t.classList.add('sel');return}
+    const a=pos.indexOf(sel),b=pos.indexOf(i);[pos[a],pos[b]]=[pos[b],pos[a]];tiles[sel].classList.remove('sel');sel=null;sfx.step();place();check()});
+  window.__mg.solve=()=>{pos=order.slice();place();check()};
+})}
+
+// 2) 바리케이드 쌓기 (급식실)
+function mgBarricade(){return new Promise(res=>{
+  setScene('cafeteria.webp','📍 급식실');
+  const body=mgOpen('🚪 바리케이드 쌓기!','좀비 떼가 문을 두드린다! <b>10초</b> 안에 물건 5개를 눌러서 문 앞에 쌓자!');
+  const door=el('div','');door.style.cssText='position:absolute;left:1130px;top:40px;width:360px;height:600px;background:#5a4632;border:10px solid #2e2418;border-radius:10px';
+  const win=el('div','');win.style.cssText='position:absolute;left:100px;top:60px;width:150px;height:150px;border-radius:50%;background:#9cc;overflow:hidden;border:6px solid #2e2418';
+  const zi=el('img','');zi.src='z_cook.webp';zi.style.cssText='width:150px;margin-top:10px;transition:transform .2s';win.appendChild(zi);door.appendChild(win);body.appendChild(door);
+  const tm=el('div','');tm.style.cssText='position:absolute;left:100px;top:0;font-size:40px;font-weight:900;color:#ffd54a;text-shadow:2px 2px 0 #000';body.appendChild(tm);
+  const items=[['🪑','의자'],['🗄️','책상'],['🛒','급식 카트'],['🍽️','식판 더미'],['🪑','의자']];
+  let left,t,iv,bang;
+  const start=()=>{body.querySelectorAll('.bitem').forEach(e=>e.remove());left=items.length;t=10;tm.textContent=`⏰ ${t}초`;
+    items.forEach(([e,n],i)=>{const b=el('div','bitem',`<span class="e">${e}</span>${n}`);b.style.left=(80+(i%3)*250)+'px';b.style.top=(120+Math.floor(i/3)*200)+'px';
+      b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;sfx.step();b.style.left=(1150+Math.random()*120)+'px';b.style.top=(420-(items.length-left)*70)+'px';b.style.transform=`rotate(${Math.random()*20-10}deg) scale(.8)`;left--;
+        if(left<=0){clearInterval(iv);clearInterval(bang);mgWin('문을 꽁꽁 막았다! 좀비들이 포기하고 돌아갔다').then(res)}};body.appendChild(b)});
+    clearInterval(iv);iv=setInterval(async()=>{if(!tm.isConnected){clearInterval(iv);clearInterval(bang);return}t--;tm.textContent=`⏰ ${t}초`;if(t<=0&&left>0){clearInterval(iv);clearInterval(bang);sfx.scare();shake();$('#mgd').innerHTML='😱 문이 열릴 뻔! <b>다시 해 보자</b>';await sleep(1200);$('#mgd').innerHTML='<b>10초</b> 안에 물건 5개를 눌러서 문 앞에 쌓자!';start()}},T0?50:1000);
+    clearInterval(bang);bang=setInterval(()=>{zi.style.transform=`scale(${1.1+Math.random()*.3}) translateX(${Math.random()*20-10}px)`;noise(.15,300,.4)},T0?999999:700)};
+  start();window.__mg.solve=()=>body.querySelectorAll('.bitem').forEach(b=>b.click());
+})}
+
+// 3) 사물함에 숨어 숨 참기 (체육관)
+function mgLocker(){return new Promise(res=>{
+  setScene('gym.webp','📍 체육관 · 사물함 안');
+  const body=mgOpen('🫣 사물함에 숨어 숨 참기!','좀비가 사물함 <b>바로 앞</b>을 지나갈 때만 버튼을 <b>꾹 누르고</b> 있어요. 손을 떼면 들켜요!');
+  const z=el('img','spr sway');z.src='z_pe.webp';z.style.height='520px';z.style.top='80px';body.appendChild(z);
+  const slits=el('div','');slits.style.cssText='position:absolute;inset:-200px 0 0 0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(20,20,20,.95) 0 46px,transparent 46px 82px)';body.appendChild(slits);
+  const zone=el('div','');zone.style.cssText='position:absolute;left:560px;width:480px;top:-120px;bottom:0;border:6px dashed rgba(255,80,80,.0);pointer-events:none';body.appendChild(zone);
+  const btn=el('button','mgbtn btn');btn.textContent='😤 꾹! 숨 참기';btn.style.cssText+=';right:60px;bottom:60px;font-size:40px';body.appendChild(btn);
+  const g=el('div','');g.style.cssText='position:absolute;left:60px;bottom:70px;width:460px;background:rgba(0,0,0,.75);border-radius:18px;padding:12px 18px;font-size:26px;font-weight:800';g.innerHTML='🫁 숨<div style="height:24px;background:#333;border-radius:12px;margin-top:6px;overflow:hidden"><div id="lb" style="height:100%;width:100%;background:#5ee08a"></div></div>';body.appendChild(g);
+  let hold=false,x,breath,iv,done=false;
+  btn.onpointerdown=e=>{hold=true;btn.style.background='#ff9a3c'};const up=()=>{hold=false;btn.style.background=''};btn.onpointerup=up;btn.onpointerleave=up;
+  const run=()=>{x=-300;breath=100;clearInterval(iv);iv=setInterval(async()=>{
+    if(!$('#lb')){clearInterval(iv);return}
+    x+=T0?60:9;z.style.left=x+'px';const near=x>560&&x<900,warn=x>360&&x<=560;zone.style.borderColor=near?'rgba(255,80,80,.9)':(warn?'rgba(255,210,60,.9)':'rgba(255,80,80,0)');
+    $('#mgd').innerHTML=near?'🔴 <b>계속 꾹 누르고 있어!</b>':warn?'🟡 <b>지금 꾹 눌러!</b>':(x<=360?'좀비가 다가온다… 준비!':'좀비가 지나간다… 이제 손 떼도 돼');
+    breath=Math.max(0,Math.min(100,breath+(hold?-1.2:3)));$('#lb').style.width=breath+'%';
+    if(near&&(!hold||breath<=0)&&!window.__mgAuto){clearInterval(iv);sfx.scare();shake();$('#mgd').innerHTML=breath<=0?'😮‍💨 숨이 차서 들켰다! <b>다시!</b>':'😱 "흡!" 소리에 들켰다! <b>다시!</b>';await sleep(1300);run();return}
+    if(x>1700){clearInterval(iv);done=true;await mgWin('휴… 좀비가 그냥 지나갔다!');res()}},50)};
+  run();window.__mg.solve=()=>{window.__mgAuto=true};
+})}
+
+// 4) 좀비 피해 달리기 (준비실 가는 복도)
+function mgRunner(){return new Promise(res=>{
+  show('#hud');$('#loc').textContent='🏃 복도 → 과학 준비실';
+  const body=mgOpen('🏃 준비실까지 달려!','◀ ▶ 버튼으로 줄을 바꿔 좀비를 피하자. 부딪혀도 괜찮아, 감염 게이지만 조금 올라가!');
+  $('#mg').style.background='url(hall.webp) center/cover';
+  const LX=[500,800,1100];let lane=1;
+  const me=el('div','');me.style.cssText='position:absolute;bottom:40px;font-size:110px;transition:left .15s;transform:translateX(-50%)';me.textContent='🏃';body.appendChild(me);
+  const pl=()=>me.style.left=LX[lane]+'px';pl();
+  const bl=el('button','mgbtn btn green','◀');bl.style.cssText+=';left:60px;bottom:60px';const br=el('button','mgbtn btn green','▶');br.style.cssText+=';right:60px;bottom:60px';
+  bl.onclick=()=>{lane=Math.max(0,lane-1);pl()};br.onclick=()=>{lane=Math.min(2,lane+1);pl()};body.append(bl,br);
+  const pr=el('div','');pr.style.cssText='position:absolute;left:300px;right:300px;top:0;height:28px;background:#333;border-radius:14px;overflow:hidden';pr.innerHTML='<div id="rb" style="height:100%;width:0;background:#ffd54a"></div>';body.appendChild(pr);
+  const zs=[];let t=0,hits=0;const DUR=T0?20:300;  // 15초
+  const iv=setInterval(()=>{if(!$('#rb')){clearInterval(iv);return}t++;$('#rb').style.width=(t/DUR*100)+'%';
+    if(t%(T0?4:22)===0&&t<DUR-20){const l=Math.random()*3|0;const z=el('img','spr');z.src=['z_walk.webp','z_crawl.webp','z_boy.webp','z_girl.webp'][Math.random()*4|0];z.dataset.l=l;z.dataset.p=0;z.style.height='120px';body.appendChild(z);zs.push(z)}
+    for(const z of zs.slice()){let p=+z.dataset.p+(T0?.2:.02);z.dataset.p=p;const l=+z.dataset.l;const xx=800+(LX[l]-800)*p,yy=60+p*560,h=80+p*260;z.style.left=(xx-h*.3)+'px';z.style.top=(yy-h+120)+'px';z.style.height=h+'px';
+      if(p>=1){if(l===lane&&!window.__mgAuto){hits++;gset(S.gauge+3);sfx.no();shake()}z.remove();zs.splice(zs.indexOf(z),1)}}
+    if(t>=DUR){clearInterval(iv);$('#mg').style.background='';mgWin(hits?`도착! (좀비와 ${hits}번 부딪혔다)`:'도착! 한 번도 안 부딪혔다!').then(res)}},50);
+  window.__mg.solve=()=>{window.__mgAuto=true};
+})}
+
+// 5) 단체 사진 속 좀비 친구 찾기 (방송실)
+function mgPhoto(){return new Promise(res=>{
+  setScene('broadcast.webp','📍 방송실');
+  const body=mgOpen('📸 단체 사진 속 좀비 찾기','방송실 벽에 붙은 우리 반 단체 사진… 몇 명이 좀비로 변했다! <b>좀비 3명</b>을 찾아 눌러 보자.');
+  const fr=el('div','');fr.style.cssText='position:absolute;left:120px;top:20px;width:1360px;height:640px;background:url(classroom.webp) center/cover;border:18px solid #f3efe6;box-shadow:0 10px 40px #000;overflow:hidden';body.appendChild(fr);
+  const people=['h_boy','h_girl','h_boy','h_girl','h_boy','h_girl','h_boy','h_girl','h_boy'],zom=['z_boy','z_girl','z_dj'];
+  const all=shuffle(people.map(n=>[n,0]).concat(zom.map(n=>[n,1])));let found=0;
+  all.forEach(([n,isZ],i)=>{const row=i<6?0:1;const col=row?i-6:i;const h=row?400:330;const x=row?220+col*300:110+col*210;const y=row?640:360;
+    const im=el('img','pf');im.src=n+'.webp';im.style.height=h+'px';im.style.top=(y-h)+'px';im.style.left=x+'px';if(i%2)im.style.scale='-1 1';im.dataset.z=isZ;
+    im.onclick=async()=>{if(im.dataset.f)return;if(+im.dataset.z){im.dataset.f=1;found++;sfx.ok();const r=el('div','ring');r.style.cssText=`left:${x-20}px;top:${y-h-10}px;width:${im.offsetWidth+40}px;height:${h*0.4}px`;fr.appendChild(r);$('#mgd').innerHTML=`찾았다! (${found}/3)`;if(found>=3){await mgWin('좀비 3명을 모두 찾았다!');res()}}
+      else{sfx.no();$('#mgd').innerHTML='그 친구는 사람이야! 😅 얼굴빛이 이상한 친구를 찾아봐.'}};fr.appendChild(im)});
+  window.__mg.solve=()=>fr.querySelectorAll('.pf').forEach(e=>{if(+e.dataset.z)e.click()});
+})}
+const BEFORE={
+ cafeteria:async()=>{await say('','쾅! 쾅! 급식실 뒷문을 좀비들이 두드린다! 문을 막아야 해!',{nows:true,btn:'막는다!'});await mgBarricade();setScene(ZONES.cafeteria.bg,'📍 급식실');rebuildFriend('cafeteria')},
+ gym:async()=>{await say('','앗, 농구부 좀비가 다시 돌아온다! 체육관 구석 사물함에 숨자!',{nows:true,btn:'숨는다!'});await mgLocker();setScene(ZONES.gym.bg,'📍 체육관');rebuildFriend('gym')},
+ broadcast:async()=>{await say('','방송실 벽에 우리 반 단체 사진이 붙어 있다. 그런데… 사진 속 몇 명의 얼굴빛이 이상하다?!',{nows:true,btn:'자세히 본다'});await mgPhoto();setScene(ZONES.broadcast.bg,'📍 방송실');rebuildFriend('broadcast')},
+};
+function rebuildFriend(k){const z=ZONES[k];const fr=spr(z.fz+'.webp',z.fx,z.fy,z.fh2,'sway zgreen',z.flip);fr.id='friend'}
 
 /* 구역별 깜짝 포인트 */
 const SCARE={
@@ -602,7 +741,7 @@ const SCARE={
  async broadcast(){await say('','방송실. 벽 스피커에서 지지직… 지지직…',{nows:true,btn:'귀 기울인다'});sfx.crackle();await sleep(800);await popScare('z_dj.webp','📢 "숙… 제… 냈… 니…?"',{from:'zoom',x:800,h:900,voice:'숙제 냈니?'})},
  async nurse(){await say('','보건실. 닫힌 커튼 뒤에서 그림자가 꿈틀거린다.',{nows:true,btn:'커튼을 연다'});await popScare('z_mask.webp','"체온… 재 주세요…" 🌡️',{x:1100,h:900,flip:true,voice:'체온… 재 주세요…'});await say('','깜짝이야! 마스크 쓴 좀비는 다시 커튼 뒤로 들어가 누워 버렸다. 침대 옆에 반 친구 도윤이가 서 있다.',{nows:true})},
 };
-const AFTER={classroom:async()=>{},cafeteria:async()=>{},gym:async()=>{},broadcast:async()=>{},nurse:async()=>{}};
+const AFTER={classroom:async()=>{await say('','교탁 위에 찢어진 종이 조각들이 흩어져 있다. 가람쌤 교무수첩이다!',{nows:true,btn:'맞춰 본다'});await mgJigsaw()},cafeteria:async()=>{},gym:async()=>{},broadcast:async()=>{},nurse:async()=>{}};
 
 /* ===== 물리는 사건 ===== */
 async function bite(){
@@ -643,7 +782,7 @@ function openMap(){
 async function mapClick(k){
   if(S.busy)return;
   if(k==='lab'){if(S.items.length<5){await say('',`🔒 준비실 문이 안쪽에서 막혀 있다. 재료가 아직 ${S.items.length}/5개뿐이다.`,{nows:true});return}
-    S.busy=true;clearInterval(S.mapz);hide('#map');await sneak('과학 준비실');S.busy=false;await doorCode();return}
+    S.busy=true;clearInterval(S.mapz);hide('#map');await mgRunner();S.busy=false;await doorCode();return}
   if(S.done[k]){showBag(k);return}
   S.busy=true;clearInterval(S.mapz);hide('#map');await sneak(ZONES[k].name);S.busy=false;playZone(k)}
 
@@ -710,7 +849,7 @@ async function labRoom(){
 
 /* ===== 엔딩 ===== */
 async function ending(){
-  S.ended=true;clearInterval(S.ticker);sfx.heal();
+  S.ended=true;clearInterval(S.ticker);sfx.heal();clearSave();
   await say('가람쌤','완성이다!! 치료제 첫 방울은 너부터! 💉 따끔~',{nows:true});
   setScene('arm_bandage.webp','');const g0=S.gauge;gset(0);
   await say('','팔의 초록 핏줄이 스르르 사라졌다. 가람쌤이 남은 치료제를 방송실 환기구로 뿌렸다. 학교 전체에 초록 안개가 퍼진다…',{nows:true});
@@ -755,6 +894,34 @@ async function intro(){
   playZone('classroom');
 }
 
+
+/* ===== 자동 저장 · 이어서 하기 ===== */
+const SAVE_KEY='zg3save';
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({done:S.done,items:S.items,gauge:S.gauge,bitten:S.bitten,clearedCount:S.clearedCount,log:PHONE_LOG,t:Date.now()}))}catch(e){}}
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function restore(d){S.done=d.done||{};S.items=d.items||[];S.bitten=!!d.bitten;S.clearedCount=d.clearedCount||S.items.length;PHONE_LOG=d.log||[];hide('#title');show('#hud');gset(d.gauge||0);if(S.bitten)startTicker()}
+async function resumeFlow(){const j=sessionStorage.getItem('zg3jump');const d=loadSave();if(!d)return;
+  if(j){sessionStorage.removeItem('zg3jump');restore(d);if(j==='lab'){await doorCode()}else if(j==='map'){openMap()}else{playZone(j)}return}
+  const tb=$('#tbtns');tb.innerHTML='';const c=el('button','btn','▶ 이어서 하기');c.style.fontSize='40px';const n=el('button','btn gray','처음부터');n.style.fontSize='34px';
+  c.onclick=()=>{ac();restore(d);openMap()};n.onclick=()=>{clearSave();location.reload()};tb.append(c,n);
+  const info=el('div','',`구한 친구 ${d.items.length}/5명 · 이 태블릿에 저장된 기록이 있어요`);info.style.cssText='position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:28px;text-shadow:2px 2px 0 #000';$('#title').appendChild(info)}
+
+/* ===== 선생님 메뉴 (왼쪽 아래 구석 2초 길게 누르기) ===== */
+const T_HASH='0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c';
+let tTimer=null;const tc=$('#tcorner');
+tc.addEventListener('pointerdown',()=>{tTimer=setTimeout(openTeacher,2000)});['pointerup','pointerleave','pointercancel'].forEach(e=>tc.addEventListener(e,()=>clearTimeout(tTimer)));
+function openTeacher(){show('#tmenu');$('#tlock').classList.remove('hide');$('#tbtns2').classList.add('hide');$('#tpw').value='';$('#tmsg').textContent=''}
+$('#tclose').onclick=()=>hide('#tmenu');
+$('#tpwok').onclick=async()=>{if(await sha($('#tpw').value)===T_HASH){$('#tlock').classList.add('hide');$('#tbtns2').classList.remove('hide')}else{$('#tmsg').textContent='비밀번호가 달라요'}};
+$('#tpw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#tpwok').click()});
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.trim()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const JUMPS=[['classroom','우리 교실'],['cafeteria','급식실'],['gym','체육관'],['broadcast','방송실'],['nurse','보건실'],['lab','과학 준비실 (문 비밀번호부터)']];
+JUMPS.forEach(([k,n],i)=>{const b=el('button','btn green',n);b.style.fontSize='28px';b.onclick=()=>teacherJump(k,i);$('#tjump').appendChild(b)});
+function teacherJump(k,i){const before=ORDER.slice(0,i);const done={};before.forEach(z=>done[z]=true);
+  const d={done,items:before,gauge:before.length>=3?35:0,bitten:before.length>=3,clearedCount:before.length,log:[],t:Date.now()};
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));sessionStorage.setItem('zg3jump',k)}catch(e){}location.reload()}
+
 /* ===== 입장 비밀번호: 가람쌤 그림은 비밀번호로 암호화되어 있어 맞는 비밀번호로만 열림 ===== */
 let TEACH='';
 const SALT='jvub3cqvAf3dx5X7iPXmJQ==',IV='/Ea/ziI1dBzH5+cD';
@@ -766,7 +933,7 @@ async function unlock(pw){
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(IV)},key,enc);  // 틀리면 여기서 실패
   TEACH=URL.createObjectURL(new Blob([plain],{type:'image/webp'}));$('#phav').src=TEACH;return true}
 async function tryLock(saved){const v=saved||$('#lockin').value;if(!v)return;$('#lockbtn').disabled=true;
-  try{await unlock(v);try{localStorage.setItem('zg3pw',v)}catch(e){}hide('#lock')}
+  try{await unlock(v);try{localStorage.setItem('zg3pw',v)}catch(e){}hide('#lock');resumeFlow()}
   catch(e){if(!saved){$('#lockmsg').textContent='비밀번호가 달라요. 선생님께 다시 물어보세요.';$('#lockin').value=''}}
   $('#lockbtn').disabled=false}
 $('#lockbtn').onclick=()=>tryLock();$('#lockin').addEventListener('keydown',e=>{if(e.key==='Enter')tryLock()});
