@@ -35,7 +35,7 @@ h1 span{{color:#fff}}
 .grid{{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:10px 45px 0}}
 .card{{background:#fbfaf4;border:1.5px solid #14201a;border-radius:6px;padding:7px 12px 8px;box-shadow:3px 3px 0 #14201a;display:flex;flex-direction:column;gap:8px;min-height:158px}}
 .rh{{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid #14201a;padding-bottom:5px}}
-.rn{{font-family:'Black Han Sans',sans-serif;font-size:24px}}
+.rn{{font-family:'Black Han Sans',sans-serif;font-weight:400;font-synthesis:none;font-size:24px}}
 .ru{{font-size:13px;color:#456}}
 .fr{{margin-left:auto;font-size:13px;display:flex;align-items:center;gap:4px}}
 .ck{{width:16px;height:16px;border:2px solid #14201a;border-radius:3px;background:#fff;display:inline-block}}
@@ -47,7 +47,7 @@ h1 span{{color:#fff}}
 .ans{{color:#d0161b;font-weight:800;border-color:#d0161b;background:#fff4f2}}
 .lab{{margin:14px 45px 0;background:#fbfaf4;border:2px solid #14201a;border-radius:6px;padding:10px 14px;box-shadow:3px 3px 0 #14201a}}
 .code{{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;background:#e3f3d6;border-left:5px solid #2f7a1f;padding:6px 10px;margin-top:8px}}
-.code i{{font-style:normal;display:inline-flex;width:34px;height:34px;border:2px solid #2f7a1f;border-radius:5px;background:#fff;align-items:center;justify-content:center;font-size:17px}}
+.code i{{font-style:normal;display:inline-flex;flex-direction:column;align-items:center;gap:1px}}.code i em{{font-style:normal;display:flex;width:38px;height:38px;border:2px dashed #2f7a1f;border-radius:5px;background:#fff;align-items:center;justify-content:center;font-size:22px;color:#d0161b}}.code i u{{text-decoration:none;font-size:11.5px;color:#456;font-weight:600}}.code>span{{margin-right:10px;line-height:1.35}}
 .foot{{margin:12px 45px 0;font-family:'Gaegu',cursive;font-size:18px;line-height:1.35;background:#fff;border:1.5px solid #14201a;border-radius:12px;padding:8px 14px}}
 .qr{{position:absolute;right:45px;top:26px;background:#fff;border-radius:8px;padding:6px 6px 4px;text-align:center;color:#111;font-size:11.5px;font-weight:800;line-height:1.2}}.qr img{{width:104px;height:104px;display:block}}
 .stamp{{position:absolute;right:200px;top:40px;border:4px double #d0161b;color:#d0161b;background:rgba(255,255,255,.92);font-weight:800;font-size:26px;padding:4px 14px;transform:rotate(-8deg);text-align:center;line-height:1.1}}
@@ -59,7 +59,7 @@ h1 span{{color:#fff}}
 <div class="goal">📚 <b>오늘의 목표</b>: 3학년 과학을 <b>미리 살짝 맛보는 아주 쉬운 예습</b>! 아직 안 배웠어도 괜찮아요. 게임 속 설명을 잘 읽고, <b>"생존 일지에 적자"</b> 창이 뜨면 그 번호 칸에 적어요. (구역 순서는 자유!)</div>
 <div class="grid">{cards}</div>
 <div class="lab"><div class="rh"><span class="rn">🧪 과학 준비실</span><span class="ru">재해·재난과 안전</span><span class="fr">🧑‍🏫 가람쌤 구출 <span class="ck"></span></span></div>
-<div class="code">🔒 준비실 문 비밀번호 = 재료 번호를 순서대로 → <i>②</i><i>④</i><i>⑥</i><i>⑧</i><i>⑩</i>{' = <b style="color:#d0161b;font-size:20px">47528</b>' if teacher else ''}</div>
+<div class="code"><span>🔒 준비실 문 비밀번호<br><small style="font-weight:600;font-size:12.5px">위 ②④⑥⑧⑩ 칸의 재료 번호를 차례로 옮겨 적어요</small></span>{''.join(f'<i><em>{d if teacher else ""}</em><u>{c}</u></i>' for c,d in zip('②④⑥⑧⑩','47528'))}</div>
 <div class="ln" style="margin-top:6px"><span class="no">⑬</span><span>감염병 예방: 비누로 {bl('손',70)} 꼼꼼히 씻기</span></div></div>
 <div class="foot">✏️ 오늘 미리 살펴본 내용 중 3학년 때 가장 기대되는 것은? ______________________________</div>
 </div></body></html>'''
