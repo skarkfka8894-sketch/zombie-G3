@@ -60,7 +60,7 @@ h1 span{{color:#fff}}
 <div class="lab"><div class="rh"><span class="rn">🧪 과학 준비실</span><span class="ru">재해·재난과 안전</span><span class="fr">🧑‍🏫 가람쌤 구출 <span class="ck"></span></span></div>
 <div class="code">🔒 준비실 문 비밀번호 = 재료 번호를 순서대로 → <i>②</i><i>④</i><i>⑥</i><i>⑧</i><i>⑩</i>{' = <b style="color:#d0161b;font-size:20px">47528</b>' if teacher else ''}</div>
 <div class="ln" style="margin-top:6px"><span class="no">⑬</span><span>감염병 예방: 비누로 {bl('손',70)} 꼼꼼히 씻기</span></div></div>
-<div class="foot">✏️ 오늘 미리 살펴본 내용 중 3학년 때 가장 기대되는 것은? ____________________________________________</div>
+<div class="foot">✏️ 오늘 미리 살펴본 내용 중 3학년 때 가장 기대되는 것은? ______________________________</div>
 </div></body></html>'''
 for t,fn in [(False,'생존일지_G3맛보기.html'),(True,'생존일지_G3맛보기_교사용.html')]:
   open(os.path.join(OUT,fn),'w').write(page(t))
