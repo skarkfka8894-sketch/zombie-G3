@@ -128,6 +128,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 #scene{z-index:10}
 .spr{position:absolute;transform-origin:50% 100%}
 .sway{animation:sway 2.2s ease-in-out infinite}
+@keyframes runbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(6px)}}
 .zgreen{filter:sepia(.4) hue-rotate(50deg) saturate(1.6) brightness(.9) drop-shadow(0 0 14px rgba(120,255,80,.5))}
 .hot{position:absolute;border-radius:50%;pointer-events:auto;cursor:pointer}
@@ -735,7 +736,8 @@ function mgRunner(){return new Promise(res=>{
   const body=mgOpen('🏃 준비실까지 달려!','◀ ▶ 버튼으로 줄을 바꿔 좀비를 피하자. 부딪혀도 괜찮아, 감염 게이지만 조금 올라가!');
   $('#mg').style.background='url(hall.webp) center/cover';
   const LX=[500,800,1100];let lane=1;
-  const me=el('div','');me.style.cssText='position:absolute;bottom:40px;font-size:110px;transition:left .15s;transform:translateX(-50%)';me.textContent='🏃';body.appendChild(me);
+  const me=el('div','');me.style.cssText='position:absolute;bottom:-10px;transition:left .15s;transform:translateX(-50%);z-index:5;text-align:center';
+  me.innerHTML='<div style="display:inline-block;background:#ffd54a;color:#111;font-size:54px;font-weight:900;padding:2px 26px;border-radius:18px;border:5px solid #111;box-shadow:0 4px 0 #111;position:relative;margin-bottom:10px">나<span style="position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);border:12px solid transparent;border-top:14px solid #111"></span></div><br><img src="me_back.webp" style="height:330px;animation:runbob .32s ease-in-out infinite;filter:drop-shadow(0 8px 6px rgba(0,0,0,.6))">';body.appendChild(me);
   const pl=()=>me.style.left=LX[lane]+'px';pl();
   const bl=el('button','mgbtn btn green','◀');bl.style.cssText+=';left:60px;bottom:60px';const br=el('button','mgbtn btn green','▶');br.style.cssText+=';right:60px;bottom:60px';
   bl.onclick=()=>{lane=Math.max(0,lane-1);pl()};br.onclick=()=>{lane=Math.min(2,lane+1);pl()};body.append(bl,br);
