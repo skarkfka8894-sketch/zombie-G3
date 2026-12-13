@@ -366,15 +366,15 @@ function speak(t,pitch=.4,rate=.65){if(!SND||T0||!window.speechSynthesis)return;
 const S={done:{},items:[],gauge:0,bitten:false,clearedCount:0,ended:false,ticker:null,busy:false};
 const ZONES={
  classroom:{name:'우리 교실',bg:'classroom.webp',unit:'자극과 반응',friend:'민준',fz:'z_boy',fh:'h_boy',fx:1080,fy:840,fh2:560,flip:false,
-   item:{e:'💧',n:'눈물 한 방울',num:4},slot:2,lslot:1},
+   item:{e:'💧',img:'i_tear.webp',n:'눈물 한 방울',num:4},slot:2,lslot:1},
  cafeteria:{name:'급식실',bg:'cafeteria.webp',unit:'화학 반응',friend:'서연',fz:'z_girl',fh:'h_girl',fx:1150,fy:860,fh2:560,flip:true,
-   item:{e:'🍞',n:'구운 빵 조각',num:7},slot:4,lslot:3},
+   item:{e:'🍞',img:'i_bread.webp',n:'구운 빵 조각',num:7},slot:4,lslot:3},
  gym:{name:'체육관',bg:'gym.webp',unit:'운동과 에너지',friend:'지호',fz:'z_boy',fh:'h_boy',fx:1200,fy:860,fh2:560,flip:true,
-   item:{e:'💦',n:'땀 한 방울',num:5},slot:6,lslot:5},
+   item:{e:'💦',img:'i_sweat.webp',n:'땀 한 방울',num:5},slot:6,lslot:5},
  broadcast:{name:'방송실',bg:'broadcast.webp',unit:'날씨와 바다',friend:'하은',fz:'z_girl',fh:'h_girl',fx:330,fy:880,fh2:580,flip:false,
-   item:{e:'🌊',n:'짠 바닷물',num:2},slot:8,lslot:7},
+   item:{e:'🌊',img:'i_sea.webp',n:'짠 바닷물',num:2},slot:8,lslot:7},
  nurse:{name:'보건실',bg:'nurse.webp',unit:'생식과 유전',friend:'도윤',fz:'z_boy',fh:'h_boy',fx:560,fy:880,fh2:560,flip:false,
-   item:{e:'🧫',n:'세포 배양액',num:8},slot:10,lslot:9},
+   item:{e:'🧫',img:'i_cell.webp',n:'세포 배양액',num:8},slot:10,lslot:9},
 };
 const ORDER=['classroom','cafeteria','gym','broadcast','nurse'];
 const CODE=ORDER.map(k=>ZONES[k].item.num).join('');  // 47528
@@ -613,7 +613,8 @@ async function playZone(k){
   sfx.heal();fr.classList.remove('zgreen','sway');fr.src=z.fh+'.webp';fr.classList.add('sparkle');fr.style.filter='';mind.remove();
   await sleep(600);
   speak('어? 나 뭐 하고 있었지? 고마워!',1.1,1);
-  await say(z.friend,`어…? 나 뭐 하고 있었지? 고마워!! 정신이 확 들어!\n이거 가람쌤이 치료제 재료라고 맡긴 거야. 받아! ${z.item.e} <b>${z.item.n}</b>`,{nows:true,btn:'받기'});
+  await say(z.friend,`어…? 나 뭐 하고 있었지? 고마워!! 정신이 확 들어!\n이거 가람쌤이 치료제 재료라고 맡긴 거야. 받아!
+<img src="${z.item.img}" style="height:170px;vertical-align:middle;margin:6px 12px 0 0;filter:drop-shadow(0 0 12px #ffd54a)"><b>${z.item.n}</b>`,{nows:true,btn:'받기'});
   S.items.push(k);S.done[k]=true;S.clearedCount++;
   await AFTER[k]();
   await wsAsync(z.lslot);
@@ -734,14 +735,14 @@ function mgRunner(){return new Promise(res=>{
 // 5) 단체 사진 속 좀비 친구 찾기 (방송실)
 function mgPhoto(){return new Promise(res=>{
   setScene('broadcast.webp','📍 방송실');
-  const body=mgOpen('📸 단체 사진 속 좀비 찾기','방송실 벽에 붙은 우리 반 단체 사진… 몇 명이 좀비로 변했다! <b>좀비 3명</b>을 찾아 눌러 보자.');
+  const body=mgOpen('📸 단체 사진 속 좀비 찾기','방송실 벽에 붙은 우리 반 단체 사진… 몇 명이 좀비로 변했다! <b>눈동자가 하얗게 흐린 친구 3명</b>을 찾아 눌러 보자.');
   const fr=el('div','');fr.style.cssText='position:absolute;left:120px;top:20px;width:1360px;height:640px;background:url(classroom.webp) center/cover;border:18px solid #f3efe6;box-shadow:0 10px 40px #000;overflow:hidden';body.appendChild(fr);
-  const people=['h_boy','h_girl','h_boy','h_girl','h_boy','h_girl','h_boy','h_girl','h_boy'],zom=['z_boy','z_girl','z_dj'];
+  const people=['h_boy','h_girl','p_boy1','p_boy2','p_boy3','p_girl2','p_girl3','p_girl4'],zom=['pz_boy','pz_girl','z_girl'];
   const all=shuffle(people.map(n=>[n,0]).concat(zom.map(n=>[n,1])));let found=0;
-  all.forEach(([n,isZ],i)=>{const row=i<6?0:1;const col=row?i-6:i;const h=row?400:330;const x=row?150+col*205:70+col*215;const y=row?640:360;  // 12명 모두 액자 안에 보이게
-    const im=el('img','pf');im.src=n+'.webp';im.style.height=h+'px';im.style.top=(y-h)+'px';im.style.left=x+'px';if(i%2)im.style.scale='-1 1';im.dataset.z=isZ;if(isZ)im.style.filter='sepia(.2) hue-rotate(35deg) saturate(1.2)';
+  all.forEach(([n,isZ],i)=>{const row=i<6?0:1;const col=row?i-6:i;const h=row?400:330;const x=row?150+col*240:70+col*215;const y=row?640:360;  // 12명 모두 액자 안에 보이게
+    const im=el('img','pf');im.src=n+'.webp';im.style.height=h+'px';im.style.top=(y-h)+'px';im.style.left=x+'px';if(i%2)im.style.scale='-1 1';im.dataset.z=isZ;
     im.onclick=async()=>{if(im.dataset.f)return;if(+im.dataset.z){im.dataset.f=1;found++;sfx.ok();const r=el('div','ring');r.style.cssText=`left:${x-20}px;top:${y-h-10}px;width:${im.offsetWidth+40}px;height:${h*0.4}px`;fr.appendChild(r);$('#mgd').innerHTML=`찾았다! (${found}/3)`;if(found>=3){await mgWin('좀비 3명을 모두 찾았다!');res()}}
-      else{sfx.no();$('#mgd').innerHTML='그 친구는 사람이야! 😅 얼굴빛이 이상한 친구를 찾아봐.'}};fr.appendChild(im)});
+      else{sfx.no();$('#mgd').innerHTML='그 친구는 사람이야! 😅 눈동자가 하얗게 흐린 친구를 찾아봐.'}};fr.appendChild(im)});
   setTimeout(()=>{if(!fr.isConnected)return;fr.querySelectorAll('.pf').forEach(e=>{if(+e.dataset.z&&!e.dataset.f){e.classList.add('sway');e.style.filter='drop-shadow(0 0 14px #9f6)'}});if($('#mgd'))$('#mgd').innerHTML='💡 힌트: <b>흔들흔들 움직이는</b> 친구가 좀비야!'},T0?100:12000);
   window.__mg.solve=()=>fr.querySelectorAll('.pf').forEach(e=>{if(+e.dataset.z)e.click()});
 })}
@@ -817,7 +818,7 @@ function sneak(dest){return new Promise(res=>{
     else{z.src=dz;z.className='spr zgreen';sig.textContent='🛑 멈춰! 쳐다본다!';sfx.growl()}};
   const r=(a,b)=>(a+Math.random()*(b-a))*1000*(T0?0.02:1);
   const loop=()=>{if(left<=0)return;setS('safe');tm=setTimeout(()=>{setS('warn');tm=setTimeout(()=>{setS('danger');tm=setTimeout(loop,r(1.3,2.1))},r(.7,.9))},r(1.6,2.8))};
-  const upd=()=>{$('#sleft').textContent=left;$('#sbar').style.width=((NEED-left)/NEED*100)+'%';const k=(NEED-left)*6/NEED;z.style.height=(380+k*55)+'px';z.style.top=(430-k*30)+'px';z.style.left=(720-k*20)+'px'};
+  const upd=()=>{$('#sleft').textContent=left;{const d=NEED-left,src=d<4?'hall.webp':d<7?'hall2.webp':'stairs.webp',bg=$('#sneak .bg');if(!bg.src.endsWith(src))bg.src=src}$('#sbar').style.width=((NEED-left)/NEED*100)+'%';const k=(NEED-left)*6/NEED;z.style.height=(380+k*55)+'px';z.style.top=(430-k*30)+'px';z.style.left=(720-k*20)+'px'};
   upd();loop();
   btn.onclick=async()=>{if(caught||left<=0)return;
     if(state==='danger'){caught=true;clearTimeout(tm);{const c=[['z_lunge.webp',880],['z_lunge2.webp',880],['z_crawl.webp',620],['z_cook.webp',880]][Math.random()*4|0];await popScare(c[0],'들켰다!! 으아악!',{from:'zoom',x:800,h:c[1],voice:'으어어어!'})};gset(S.gauge+8);left=Math.min(NEED,left+2);upd();caught=false;loop();return}
@@ -829,7 +830,7 @@ function sneak(dest){return new Promise(res=>{
 function showBag(focus){
   const it=$('#items');it.innerHTML='';
   ORDER.forEach(k=>{const z=ZONES[k];const has=S.items.includes(k);const d=el('div','itm'+(has?'':' empty'));
-    d.innerHTML=has?`<div class="e">${z.item.e}</div>${z.item.n}<br><small>${z.name} · ${N[z.slot]}번 칸</small><span class="n">${z.item.num}</span>`:`<div class="e">❔</div>${z.name}<br><small>아직 없음</small>`;
+    d.innerHTML=has?`<div class="e"><img src="${z.item.img}" style="height:96px;filter:drop-shadow(0 0 8px #ffd54a)"></div>${z.item.n}<br><small>${z.name} · ${N[z.slot]}번 칸</small><span class="n">${z.item.num}</span>`:`<div class="e">❔</div>${z.name}<br><small>아직 없음</small>`;
     if(focus===k)d.style.outline='6px solid #ffd54a';it.appendChild(d)});
   show('#bag')}
 $('#bagok').onclick=()=>hide('#bag');
@@ -872,7 +873,7 @@ async function ending(){
   await say('가람쌤','완성이다!! 치료제 첫 방울은 너부터! 💉 따끔~',{nows:true});
   setScene('arm_bandage.webp','');const g0=S.gauge;gset(0);
   await say('','팔의 초록 핏줄이 스르르 사라졌다. 가람쌤이 남은 치료제를 방송실 환기구로 뿌렸다. 학교 전체에 초록 안개가 퍼진다…',{nows:true});
-  const e=$('#endc');e.innerHTML='';show('#endc');e.style.background='url(classroom.webp) center/cover';
+  const e=$('#endc');e.innerHTML='';show('#endc');e.style.background='url(ending.webp) center/cover';
   const lu=el('div','lineup');[['h_boy','민준'],['h_girl','서연'],['teacher','가람쌤'],['h_boy','지호'],['h_girl','하은'],['h_boy','도윤']].forEach(([s,n],i)=>{const d=el('div','');d.innerHTML=`<img src="${s==="teacher"?TEACH:s+".webp"}" style="${s==='teacher'?'height:560px':''}${i>2&&s!=='teacher'?';transform:scaleX(-1)':''}">${n}`;lu.appendChild(d)});e.appendChild(lu);
   const end=g0<40?['🏆 완벽 생존 엔딩','감염 게이지를 낮게 지켜 냈어요! 몸도 마음도 멀쩡!']:g0<80?['😅 아슬아슬 생존 엔딩','조금 위험했지만 무사히 돌아왔어요!']:['🧟‍♂️ 반쯤 좀비 엔딩','치료는 됐는데… 머리카락 한 가닥이 아직 초록색이에요. ㅋㅋ'];
   const box=el('div','');box.id='endbox';box.innerHTML=`<h2>${end[0]}</h2><p>${end[1]} (마지막 감염 게이지 ${Math.round(g0)}%) · 반 친구 5명 전원 구출!</p>
