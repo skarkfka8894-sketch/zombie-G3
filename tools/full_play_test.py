@@ -44,7 +44,7 @@ async def main():
         if await pg.locator('#lastbtn').count():
           await pg.screenshot(path=SH+'90_end.png');await pg.click('#lastbtn')
           await pg.wait_for_selector('#bno2',timeout=8000);await pg.click('#bno2');await W(300);await pg.screenshot(path=SH+'92_no.png')
-          await pg.click('#byes');await W(800)
+          await pg.evaluate("document.querySelector('#byes').click()");await W(800)
           assert '검사' in await pg.inner_text('#endc');return 'end'
         await W(100)
       return 'timeout'
