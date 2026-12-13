@@ -24,16 +24,16 @@ def page(teacher):
 <style>
 @page{{size:A4;margin:0}}body{{margin:0}}
 .pg{{width:794px;height:1123px;box-sizing:border-box;position:relative;overflow:hidden;background:#eef0e6;font-family:'Gothic A1',sans-serif;font-weight:600;color:#111;padding:0 0 20px}}
-.hd{{background:#14201a;color:#fff;padding:30px 36px 16px;position:relative}}
+.hd{{background:#14201a;color:#fff;padding:26px 45px 12px;position:relative}}
 .hd:before{{content:'';position:absolute;left:-20px;right:-20px;top:8px;height:13px;transform:rotate(-1.2deg);background:repeating-linear-gradient(135deg,#9be15d 0 16px,#14201a 16px 32px)}}
 .k{{font-size:16px;letter-spacing:.2em;color:#9be15d}}
-h1{{margin:6px 0 4px;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:40px;line-height:1.1;color:#c8ff7a}}
+h1{{margin:6px 0 4px;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:36px;line-height:1.1;color:#c8ff7a}}
 h1 span{{color:#fff}}
 .who{{display:flex;gap:14px;margin-top:10px;font-size:16px}}
 .who b{{display:inline-block;width:90px;border-bottom:2px solid #fff;height:20px}}
-.goal{{margin:14px 30px 6px;background:#fff;border:2px solid #14201a;border-radius:10px;padding:8px 14px;font-size:14.5px;line-height:1.5;box-shadow:3px 3px 0 #14201a}}
-.grid{{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin:12px 30px 0}}
-.card{{background:#fbfaf4;border:1.5px solid #14201a;border-radius:6px;padding:8px 12px 10px;box-shadow:3px 3px 0 #14201a;display:flex;flex-direction:column;gap:8px;min-height:178px}}
+.goal{{margin:12px 45px 4px;background:#fff;border:2px solid #14201a;border-radius:10px;padding:8px 14px;font-size:14.5px;line-height:1.5;box-shadow:3px 3px 0 #14201a}}
+.grid{{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:10px 45px 0}}
+.card{{background:#fbfaf4;border:1.5px solid #14201a;border-radius:6px;padding:7px 12px 8px;box-shadow:3px 3px 0 #14201a;display:flex;flex-direction:column;gap:8px;min-height:158px}}
 .rh{{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid #14201a;padding-bottom:5px}}
 .rn{{font-family:'Black Han Sans',sans-serif;font-size:24px}}
 .ru{{font-size:13px;color:#456}}
@@ -45,10 +45,10 @@ h1 span{{color:#fff}}
 .num{{background:#fff6cc;border-radius:6px;padding:2px 6px;font-weight:800}}
 .bl{{display:inline-block;height:28px;border:2px dashed #2f7a1f;border-radius:4px;background:#fff;vertical-align:middle;margin:0 3px;text-align:center;line-height:26px}}
 .ans{{color:#d0161b;font-weight:800;border-color:#d0161b;background:#fff4f2}}
-.lab{{margin:16px 30px 0;background:#fbfaf4;border:2px solid #14201a;border-radius:6px;padding:10px 14px;box-shadow:3px 3px 0 #14201a}}
+.lab{{margin:14px 45px 0;background:#fbfaf4;border:2px solid #14201a;border-radius:6px;padding:10px 14px;box-shadow:3px 3px 0 #14201a}}
 .code{{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;background:#e3f3d6;border-left:5px solid #2f7a1f;padding:6px 10px;margin-top:8px}}
 .code i{{font-style:normal;display:inline-flex;width:34px;height:34px;border:2px solid #2f7a1f;border-radius:5px;background:#fff;align-items:center;justify-content:center;font-size:17px}}
-.foot{{margin:14px 30px 0;font-family:'Gaegu',cursive;font-size:18px;line-height:1.35;background:#fff;border:1.5px solid #14201a;border-radius:12px;padding:8px 14px}}
+.foot{{margin:12px 45px 0;font-family:'Gaegu',cursive;font-size:18px;line-height:1.35;background:#fff;border:1.5px solid #14201a;border-radius:12px;padding:8px 14px}}
 .stamp{{position:absolute;right:40px;top:40px;border:4px double #d0161b;color:#d0161b;background:rgba(255,255,255,.92);font-weight:800;font-size:26px;padding:4px 14px;transform:rotate(-8deg);text-align:center;line-height:1.1}}
 .stamp small{{font-size:14px;letter-spacing:.1em}}
 </style></head><body><div class="pg">
