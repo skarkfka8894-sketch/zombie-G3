@@ -105,8 +105,10 @@ button{font-family:inherit;cursor:pointer;border:none}
 #mgbody{position:absolute;inset:0;top:200px}
 .tile{position:absolute;border:3px solid #333;cursor:pointer;background-repeat:no-repeat;transition:left .2s,top .2s}
 .tile.sel{border-color:#ffd54a;box-shadow:0 0 0 6px #ffd54a}
-.bitem{position:absolute;width:210px;height:150px;border-radius:22px;background:#fff8e0;border:5px solid #b07a00;color:#222;font-size:30px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .4s}
-.bitem .e{font-size:64px;line-height:1}
+.bitem{position:absolute;width:290px;height:220px;border-radius:22px;background:#fff8e0;border:5px solid #b07a00;color:#222;font-size:28px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .45s;box-shadow:0 8px 0 #7a5400;cursor:pointer}
+.bitem svg{width:78%;height:62%}.bitem .kg{position:absolute;top:8px;right:10px;background:#c9302c;color:#fff;font-size:24px;padding:2px 12px;border-radius:14px}.bitem .nm{margin-top:4px}
+.bitem.stacked{background:transparent;border-color:transparent;box-shadow:none;cursor:default}.bitem.stacked .nm,.bitem.stacked .kg{display:none}.bitem.stacked svg{width:100%;height:100%;filter:drop-shadow(0 6px 4px rgba(0,0,0,.6))}
+.bitem.nope{animation:nope .4s}@keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px);border-color:#c9302c}75%{transform:translateX(14px);border-color:#c9302c}}
 .mgbtn{position:absolute;font-size:52px;font-weight:900;border-radius:26px;border:none;padding:28px 64px}
 .lane{position:absolute;bottom:0;width:6px;background:rgba(255,255,255,.25)}
 .pf{position:absolute;cursor:pointer;transform-origin:50% 100%}
@@ -654,22 +656,37 @@ function mgJigsaw(){return new Promise(res=>{
 })}
 
 // 2) 바리케이드 쌓기 (급식실)
+/* 문 막기 물건 그림 (코드로 그린 SVG) */
+const BSVG={
+ cart:`<svg viewBox="0 0 200 150"><rect x="20" y="40" width="160" height="12" rx="3" fill="#cfd6dc" stroke="#7d8790" stroke-width="3"/><rect x="20" y="92" width="160" height="12" rx="3" fill="#cfd6dc" stroke="#7d8790" stroke-width="3"/><rect x="26" y="50" width="8" height="70" fill="#9aa4ad"/><rect x="166" y="50" width="8" height="70" fill="#9aa4ad"/><path d="M174 44 h18 v-22" fill="none" stroke="#7d8790" stroke-width="6" stroke-linecap="round"/><ellipse cx="70" cy="30" rx="34" ry="8" fill="#b9c2ca"/><rect x="36" y="12" width="68" height="20" rx="4" fill="#dfe5ea" stroke="#7d8790" stroke-width="3"/><rect x="112" y="16" width="52" height="24" rx="5" fill="#e9b04a" stroke="#9a6b12" stroke-width="3"/><rect x="40" y="72" width="50" height="20" rx="4" fill="#dfe5ea" stroke="#7d8790" stroke-width="3"/><rect x="100" y="70" width="60" height="22" rx="4" fill="#6fae5a" stroke="#3d6e2e" stroke-width="3"/><circle cx="40" cy="132" r="13" fill="#333"/><circle cx="40" cy="132" r="5" fill="#999"/><circle cx="160" cy="132" r="13" fill="#333"/><circle cx="160" cy="132" r="5" fill="#999"/></svg>`,
+ desk:`<svg viewBox="0 0 200 150"><rect x="14" y="26" width="172" height="20" rx="4" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><rect x="40" y="46" width="120" height="26" fill="#a7b0b8" stroke="#6b747c" stroke-width="3"/><rect x="28" y="46" width="10" height="96" fill="#6b747c"/><rect x="162" y="46" width="10" height="96" fill="#6b747c"/><rect x="28" y="112" width="144" height="7" fill="#6b747c"/><rect x="60" y="14" width="40" height="12" rx="2" fill="#4c7bd9"/><rect x="104" y="16" width="34" height="10" rx="2" fill="#e05a5a"/></svg>`,
+ chair:`<svg viewBox="0 0 200 150"><rect x="62" y="6" width="76" height="44" rx="8" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><rect x="66" y="50" width="8" height="36" fill="#6b747c"/><rect x="126" y="50" width="8" height="36" fill="#6b747c"/><rect x="54" y="80" width="92" height="16" rx="4" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><rect x="60" y="96" width="8" height="48" fill="#6b747c"/><rect x="132" y="96" width="8" height="48" fill="#6b747c"/><rect x="60" y="128" width="80" height="6" fill="#6b747c"/></svg>`,
+ milk:`<svg viewBox="0 0 200 150"><g><path d="M52 30 l12 -16 h22 l12 16 z" fill="#fff" stroke="#3a7bd5" stroke-width="3"/><rect x="52" y="30" width="46" height="48" fill="#fff" stroke="#3a7bd5" stroke-width="3"/><text x="75" y="62" font-size="15" font-weight="900" text-anchor="middle" fill="#3a7bd5">우유</text></g><g><path d="M104 30 l12 -16 h22 l12 16 z" fill="#fff" stroke="#e06aa0" stroke-width="3"/><rect x="104" y="30" width="46" height="48" fill="#fff" stroke="#e06aa0" stroke-width="3"/><text x="127" y="62" font-size="15" font-weight="900" text-anchor="middle" fill="#e06aa0">딸기</text></g><rect x="34" y="66" width="132" height="72" rx="6" fill="#2f9e5a" stroke="#1d6b3b" stroke-width="4"/><g fill="#1d6b3b"><rect x="46" y="80" width="20" height="44" rx="4"/><rect x="74" y="80" width="20" height="44" rx="4"/><rect x="102" y="80" width="20" height="44" rx="4"/><rect x="130" y="80" width="20" height="44" rx="4"/></g></svg>`,
+ tray:`<svg viewBox="0 0 200 150"><g stroke="#6f7a83" stroke-width="3"><rect x="24" y="104" width="152" height="22" rx="8" fill="#c7d0d7"/><rect x="28" y="84" width="152" height="22" rx="8" fill="#d6dde3"/><rect x="20" y="64" width="152" height="22" rx="8" fill="#c7d0d7"/><rect x="26" y="44" width="152" height="22" rx="8" fill="#e3e9ee"/></g><g fill="#b3bdc5"><rect x="38" y="49" width="44" height="11" rx="4"/><rect x="88" y="49" width="30" height="11" rx="4"/><rect x="124" y="49" width="44" height="11" rx="4"/></g><path d="M150 40 q8 -16 22 -10" fill="none" stroke="#c9302c" stroke-width="5" stroke-linecap="round"/></svg>`};
 function mgBarricade(){return new Promise(res=>{
   setScene('cafeteria.webp','📍 급식실');
-  const body=mgOpen('🚪 바리케이드 쌓기!','좀비 떼가 문을 두드린다! <b>12초</b> 안에 물건 5개를 눌러서 문 앞에 쌓자!');
+  const RULE='<b>무거운 물건부터</b> 차례로 눌러 문 앞에 쌓자! (아래가 무거워야 안 무너져) · <b>15초</b>';
+  const body=mgOpen('🚪 바리케이드 쌓기!','좀비 떼가 문을 두드린다! '+RULE);
   const door=el('div','');door.style.cssText='position:absolute;left:1130px;top:40px;width:360px;height:600px;background:#5a4632;border:10px solid #2e2418;border-radius:10px';
   const win=el('div','');win.style.cssText='position:absolute;left:100px;top:60px;width:150px;height:150px;border-radius:50%;background:#9cc;overflow:hidden;border:6px solid #2e2418';
   const zi=el('img','');zi.src='z_cook.webp';zi.style.cssText='width:150px;margin-top:10px;transition:transform .2s';win.appendChild(zi);door.appendChild(win);body.appendChild(door);
   const tm=el('div','');tm.style.cssText='position:absolute;left:100px;top:0;font-size:40px;font-weight:900;color:#ffd54a;text-shadow:2px 2px 0 #000';body.appendChild(tm);
-  const items=[['🪑','의자'],['🗄️','책상'],['🛒','급식 카트'],['🍽️','식판 더미'],['🪑','의자']];
-  let left,t,iv,bang;
-  const start=()=>{body.querySelectorAll('.bitem').forEach(e=>e.remove());left=items.length;t=12;tm.textContent=`⏰ ${t}초`;
-    items.forEach(([e,n],i)=>{const b=el('div','bitem',`<span class="e">${e}</span>${n}`);b.style.left=(80+(i%3)*250)+'px';b.style.top=(120+Math.floor(i/3)*200)+'px';
-      b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;sfx.step();b.style.left=(1150+Math.random()*120)+'px';b.style.top=(420-(items.length-left)*70)+'px';b.style.transform=`rotate(${Math.random()*20-10}deg) scale(.8)`;left--;
-        if(left<=0){clearInterval(iv);clearInterval(bang);mgWin('문을 꽁꽁 막았다! 좀비들이 포기하고 돌아갔다').then(res)}};body.appendChild(b)});
-    clearInterval(iv);iv=setInterval(async()=>{if(!tm.isConnected){clearInterval(iv);clearInterval(bang);return}t--;tm.textContent=`⏰ ${t}초`;if(t<=0&&left>0){clearInterval(iv);clearInterval(bang);sfx.scare();shake();$('#mgd').innerHTML='😱 문이 열릴 뻔! <b>다시 해 보자</b>';await sleep(1200);$('#mgd').innerHTML='<b>12초</b> 안에 물건 5개를 눌러서 문 앞에 쌓자!';start()}},T0?50:1000);
-    clearInterval(bang);bang=setInterval(()=>{zi.style.transform=`scale(${1.1+Math.random()*.3}) translateX(${Math.random()*20-10}px)`;noise(.15,300,.4)},T0?999999:700)};
-  start();window.__mg.solve=()=>body.querySelectorAll('.bitem').forEach(b=>b.click());
+  // [그림, 이름, 무게(kg), 쌓을 때 크기]  무거운 순서
+  const items=[['cart','급식 카트',40,[260,160]],['desk','책상',15,[230,140]],['chair','의자',5,[170,125]],['milk','우유 상자',3,[150,105]],['tray','식판 더미',1,[150,85]]];
+  let next,t,iv,bang,stackY;
+  const stop=()=>{clearInterval(iv);clearInterval(bang)};
+  const start=()=>{body.querySelectorAll('.bitem').forEach(e=>e.remove());next=0;t=15;stackY=640;tm.textContent=`⏰ ${t}초`;
+    const spots=shuffle([0,1,2,3,4]);
+    items.forEach(([k,n,kg,sz],i)=>{const b=el('div','bitem',`<span class="kg">${kg} kg</span>${BSVG[k]}<span class="nm">${n}</span>`);const p=spots[i];b.style.left=(60+(p%3)*330)+'px';b.style.top=(110+Math.floor(p/3)*250)+'px';b.dataset.i=i;
+      b.onclick=()=>{if(b.dataset.done)return;
+        if(i!==next){sfx.no();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');t=Math.max(1,t-1);tm.textContent=`⏰ ${t}초`;$('#mgd').innerHTML='🤔 그건 아직! <b>남은 것 중 가장 무거운 물건</b>부터 쌓아야 안 무너져. (−1초)';return}
+        b.dataset.done=1;sfx.step();next++;const [w,h]=sz;stackY-=h-14;
+        b.classList.add('stacked');b.style.left=(1310-w/2)+'px';b.style.top=stackY+'px';b.style.width=w+'px';b.style.height=h+'px';b.style.zIndex=10+next;
+        $('#mgd').innerHTML=next<items.length?`좋아! ${n} 쌓기 성공 👍 다음으로 무거운 건?`:'';
+        if(next>=items.length){stop();mgWin('무거운 것부터 차곡차곡! 문을 꽁꽁 막았다').then(res)}};body.appendChild(b)});
+    stop();iv=setInterval(async()=>{if(!tm.isConnected){stop();return}t--;tm.textContent=`⏰ ${t}초`;if(t<=0&&next<items.length){stop();sfx.scare();shake();$('#mgd').innerHTML='😱 문이 열릴 뻔! <b>다시 해 보자</b>';await sleep(1200);$('#mgd').innerHTML=RULE;start()}},T0?50:1000);
+    bang=setInterval(()=>{zi.style.transform=`scale(${1.1+Math.random()*.3}) translateX(${Math.random()*20-10}px)`;noise(.15,300,.4)},T0?999999:700)};
+  start();window.__mg.solve=()=>{for(let i=0;i<items.length;i++)body.querySelector(`.bitem[data-i="${i}"]`).click()};
 })}
 
 // 3) 사물함에 숨어 숨 참기 (체육관)
@@ -866,7 +883,7 @@ async function ending(){
   const b=el('div','bubble','"다들 고생했어~ 그런데…"');b.style.left='560px';b.style.top='140px';e.appendChild(b);await sleep(1800);
   b.innerHTML='"5교시에 엎드려 잔 사람… 누구지? 😏"';b.style.fontSize='50px';b.style.background='#c8ff7a';speak('5교시에 엎드려 잔 사람 누구지?');shake();await sleep(2200);
   await sleep(400);
-  b.innerHTML='"농담이야~ 😆 그런데… 3학년 때는 수업 시간에 안 졸고, 가람쌤 말 잘 들을 거지?"';b.style.fontSize='44px';b.style.background='#fff';speak('3학년 때 가람쌤 말 잘 들을 거지?',1.2,1);
+  b.innerHTML='"농담이야~ 😆 그런데… 3학년 때는 수업 시간에 안 졸고, 선생님 말 잘 들을 거지?"';b.style.fontSize='44px';b.style.background='#fff';speak('3학년 때는 수업 시간에 안 졸고, 선생님 말 잘 들을 거지?',1.2,1);
   await new Promise(res=>{const yn=el('div','');yn.id='yn';yn.style.cssText='position:absolute;left:0;right:0;top:250px;height:120px';
     const y=el('button','btn green','예! 잘 들을게요 🙋');y.id='byes';y.style.cssText='position:absolute;left:430px;top:0;font-size:40px';
     const n=el('button','btn red','아니요');n.id='bno2';n.style.cssText='position:absolute;left:930px;top:0;font-size:40px;transition:left .25s,top .25s';
