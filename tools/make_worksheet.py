@@ -49,10 +49,11 @@ h1 span{{color:#fff}}
 .code{{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;background:#e3f3d6;border-left:5px solid #2f7a1f;padding:6px 10px;margin-top:8px}}
 .code i{{font-style:normal;display:inline-flex;width:34px;height:34px;border:2px solid #2f7a1f;border-radius:5px;background:#fff;align-items:center;justify-content:center;font-size:17px}}
 .foot{{margin:12px 45px 0;font-family:'Gaegu',cursive;font-size:18px;line-height:1.35;background:#fff;border:1.5px solid #14201a;border-radius:12px;padding:8px 14px}}
-.stamp{{position:absolute;right:40px;top:40px;border:4px double #d0161b;color:#d0161b;background:rgba(255,255,255,.92);font-weight:800;font-size:26px;padding:4px 14px;transform:rotate(-8deg);text-align:center;line-height:1.1}}
+.qr{{position:absolute;right:45px;top:26px;background:#fff;border-radius:8px;padding:6px 6px 4px;text-align:center;color:#111;font-size:11.5px;font-weight:800;line-height:1.2}}.qr img{{width:104px;height:104px;display:block}}
+.stamp{{position:absolute;right:200px;top:40px;border:4px double #d0161b;color:#d0161b;background:rgba(255,255,255,.92);font-weight:800;font-size:26px;padding:4px 14px;transform:rotate(-8deg);text-align:center;line-height:1.1}}
 .stamp small{{font-size:14px;letter-spacing:.1em}}
 </style></head><body><div class="pg">
-<div class="hd">{stamp}<div class="k">3학년 과학 맛보기 탈출 · 생존 일지</div>
+<div class="hd">{stamp}<div class="qr"><img src="qr_short.png">📱 bit.ly/4jEyV4I</div><div class="k">3학년 과학 맛보기 탈출 · 생존 일지</div>
 <h1>낮잠 깨니 좀비 학교,<br><span>가람쌤을 구하라!</span></h1>
 <div class="who">학번 <b></b> 이름 <b style="width:130px"></b></div></div>
 <div class="goal">📚 <b>오늘의 목표</b>: 3학년 과학을 <b>미리 살짝 맛보는 아주 쉬운 예습</b>! 아직 안 배웠어도 괜찮아요. 게임 속 설명을 잘 읽고, <b>"생존 일지에 적자"</b> 창이 뜨면 그 번호 칸에 적어요. (구역 순서는 자유!)</div>
