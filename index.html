@@ -493,7 +493,7 @@ function waitClick(btn){return new Promise(r=>{btn.onclick=()=>{btn.onclick=null
 
 async function say(who,txt,opt={}){
   show('#dlg');$('#dwho').textContent=who;$('#dwho').style.display=who?'':'none';
-  $('#dtxt').innerHTML=txt+(opt.nows?'<span class="note0">※ 학습지에는 쓰지 않아도 돼요</span>':'');
+  $('#dtxt').innerHTML=txt;
   const b=$('#dnext');await lockBtn(b,READ,opt.btn||'다음 ▶');await waitClick(b);hide('#dlg')}
 
 async function phone(msgs,st){
@@ -501,7 +501,7 @@ async function phone(msgs,st){
   const box=$('#phmsgs');
   for(const m of msgs){
     const b=el('div','bub'+(m.me?' me':'')+(m.page?' page':''));
-    b.innerHTML=(m.page?`<span class="page-h">📸 교무수첩 찢긴 쪽 사진</span>`:'')+m.t+'<span class="nows">※ 학습지에는 쓰지 않아도 돼요</span>';
+    b.innerHTML=(m.page?`<span class="page-h">📸 교무수첩 찢긴 쪽 사진</span>`:'')+m.t;
     box.appendChild(b);box.scrollTop=box.scrollHeight;
     const ok=$('#phok');await lockBtn(ok,READ,m.last?'닫기':'다음');await waitClick(ok);
   }
