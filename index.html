@@ -714,6 +714,22 @@ function mgLocker(){return new Promise(res=>{
 })}
 
 // 4) 좀비 피해 달리기 (준비실 가는 복도)
+/* 좀비 떼 장면: mode='far' 복도 끝에서 몰려옴, 'near' 문 바로 앞까지 몰려옴 */
+async function horde(mode){
+  const L=el('div','layer');L.style.cssText='z-index:60;background:url('+(mode==='far'?'stairs.webp':'hall2.webp')+') center/cover;overflow:hidden';document.querySelector('#stage').appendChild(L);
+  const dim=el('div','layer');dim.style.cssText='background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0) 30%,rgba(0,0,0,.75) 100%)';L.appendChild(dim);
+  const pool=['z_boy','z_girl','z_dj','z_walk','z_mask','z_cook','z_pe','pz_boy','pz_girl'];const zs=[];
+  const N=mode==='far'?16:12;
+  for(let i=0;i<N;i++){const z=el('img','spr sway');z.src=pool[i%pool.length]+'.webp';const row=i%3;
+    const h=mode==='far'?230+row*70:520+row*120;const bot=mode==='far'?560+row*60:900+row*20;z.dataset.h=h;z.dataset.b=bot;z.style.height=h+'px';z.style.left=(mode==='far'?380+(i*97)%760:-120+(i*131)%1600)+'px';z.style.top=(bot-h)+'px';
+    z.style.filter='brightness(.75) sepia(.2) hue-rotate(40deg)';z.style.animationDelay=(-i*.37)+'s';z.style.transition='height 2.2s ease-in, top 2.2s ease-in';z.style.zIndex=10-row;L.insertBefore(z,dim);zs.push(z)}
+  const tx=el('div','bigtxt',mode==='far'?'😱 좀비 떼다!!':'😱 바로 뒤까지 쫓아왔다!!');tx.style.top='60px';tx.style.zIndex=40;L.appendChild(tx);
+  sfx.growl();if(mode==='far')speak('으어어어어!',.7,.6);
+  await sleep(T0?30:200);zs.forEach(z=>{const k=mode==='far'?1.6:1.25,h=+z.dataset.h*k,b=+z.dataset.b+(mode==='far'?120:0);z.style.height=h+'px';z.style.top=(b-h)+'px'});
+  if(mode==='near'){await sleep(T0?30:900);shake();sfx.scare();const d=el('div','layer');d.style.cssText='z-index:30;background:#3b2c1e;transform:translateX(-100%);transition:transform .25s ease-in';L.appendChild(d);await sleep(20);d.style.transform='translateX(0)';await sleep(T0?30:300);tx.textContent='쾅!! 준비실 문을 닫았다!';shake();noise(.4,120,1)}
+  await sleep(T0?50:mode==='far'?2000:1400);
+  if(mode==='far'){tx.textContent='🏃 준비실까지 뛰어!!';await sleep(T0?50:1100)}
+  L.remove()}
 function mgRunner(){return new Promise(res=>{
   show('#hud');$('#loc').textContent='🏃 복도 → 과학 준비실';
   const body=mgOpen('🏃 준비실까지 달려!','◀ ▶ 버튼으로 줄을 바꿔 좀비를 피하자. 부딪혀도 괜찮아, 감염 게이지만 조금 올라가!');
@@ -729,7 +745,7 @@ function mgRunner(){return new Promise(res=>{
     if(t%(T0?4:25)===0&&t<DUR-20){const l=Math.random()*3|0;const z=el('img','spr');z.src=['z_walk.webp','z_crawl.webp','z_boy.webp','z_girl.webp'][Math.random()*4|0];z.dataset.l=l;z.dataset.p=0;z.style.height='120px';body.appendChild(z);zs.push(z)}
     for(const z of zs.slice()){let p=+z.dataset.p+(T0?.2:.019);z.dataset.p=p;const l=+z.dataset.l;const xx=800+(LX[l]-800)*p,yy=60+p*560,h=80+p*260;z.style.left=(xx-h*.3)+'px';z.style.top=(yy-h+120)+'px';z.style.height=h+'px';
       if(p>=1){if(l===lane&&!window.__mgAuto){hits++;gset(S.gauge+3);sfx.no();shake()}z.remove();zs.splice(zs.indexOf(z),1)}}
-    if(t>=DUR){clearInterval(iv);$('#mg').style.background='';mgWin(hits?`도착! (좀비와 ${hits}번 부딪혔다)`:'도착! 한 번도 안 부딪혔다!').then(res)}},50);
+    if(t>=DUR){clearInterval(iv);$('#mg').style.background='';horde('near').then(()=>mgWin(hits?`도착! (좀비와 ${hits}번 부딪혔다)`:'도착! 한 번도 안 부딪혔다!')).then(res)}},50);
   window.__mg.solve=()=>{window.__mgAuto=true};
 })}
 
@@ -803,7 +819,7 @@ function openMap(){
 async function mapClick(k){
   if(S.busy)return;
   if(k==='lab'){if(S.items.length<5){await say('',`🔒 준비실 문이 안쪽에서 막혀 있다. 재료가 아직 ${S.items.length}/5개뿐이다.`,{nows:true});return}
-    S.busy=true;clearInterval(S.mapz);hide('#map');await mgRunner();S.busy=false;await doorCode();return}
+    S.busy=true;clearInterval(S.mapz);hide('#map');await say('','과학 준비실 쪽 계단으로 가는데… 뒤에서 수많은 발소리가 우르르 들려온다…',{btn:'뒤돌아본다'});await horde('far');await mgRunner();S.busy=false;await doorCode();return}
   if(S.done[k]){showBag(k);return}
   S.busy=true;clearInterval(S.mapz);hide('#map');await sneak(ZONES[k].name);S.busy=false;playZone(k)}
 
