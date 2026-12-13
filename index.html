@@ -721,8 +721,8 @@ function mgPhoto(){return new Promise(res=>{
   const fr=el('div','');fr.style.cssText='position:absolute;left:120px;top:20px;width:1360px;height:640px;background:url(classroom.webp) center/cover;border:18px solid #f3efe6;box-shadow:0 10px 40px #000;overflow:hidden';body.appendChild(fr);
   const people=['h_boy','h_girl','h_boy','h_girl','h_boy','h_girl','h_boy','h_girl','h_boy'],zom=['z_boy','z_girl','z_dj'];
   const all=shuffle(people.map(n=>[n,0]).concat(zom.map(n=>[n,1])));let found=0;
-  all.forEach(([n,isZ],i)=>{const row=i<6?0:1;const col=row?i-6:i;const h=row?400:330;const x=row?220+col*300:110+col*210;const y=row?640:360;
-    const im=el('img','pf');im.src=n+'.webp';im.style.height=h+'px';im.style.top=(y-h)+'px';im.style.left=x+'px';if(i%2)im.style.scale='-1 1';im.dataset.z=isZ;
+  all.forEach(([n,isZ],i)=>{const row=i<6?0:1;const col=row?i-6:i;const h=row?400:330;const x=row?150+col*205:70+col*215;const y=row?640:360;  // 12명 모두 액자 안에 보이게
+    const im=el('img','pf');im.src=n+'.webp';im.style.height=h+'px';im.style.top=(y-h)+'px';im.style.left=x+'px';if(i%2)im.style.scale='-1 1';im.dataset.z=isZ;if(isZ)im.style.filter='sepia(.35) hue-rotate(55deg) saturate(1.5)';
     im.onclick=async()=>{if(im.dataset.f)return;if(+im.dataset.z){im.dataset.f=1;found++;sfx.ok();const r=el('div','ring');r.style.cssText=`left:${x-20}px;top:${y-h-10}px;width:${im.offsetWidth+40}px;height:${h*0.4}px`;fr.appendChild(r);$('#mgd').innerHTML=`찾았다! (${found}/3)`;if(found>=3){await mgWin('좀비 3명을 모두 찾았다!');res()}}
       else{sfx.no();$('#mgd').innerHTML='그 친구는 사람이야! 😅 얼굴빛이 이상한 친구를 찾아봐.'}};fr.appendChild(im)});
   setTimeout(()=>{if(!fr.isConnected)return;fr.querySelectorAll('.pf').forEach(e=>{if(+e.dataset.z&&!e.dataset.f){e.classList.add('sway');e.style.filter='drop-shadow(0 0 14px #9f6)'}});if($('#mgd'))$('#mgd').innerHTML='💡 힌트: <b>흔들흔들 움직이는</b> 친구가 좀비야!'},T0?100:8000);
