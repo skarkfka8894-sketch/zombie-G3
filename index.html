@@ -115,7 +115,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .pf.found{filter:drop-shadow(0 0 0 #f00) drop-shadow(0 0 12px #f33)}
 .ring{position:absolute;border:8px solid #ff3b3b;border-radius:50%;pointer-events:none;animation:pop .3s}
 /* HUD */
-#hud{z-index:30;pointer-events:none}
+#hud{z-index:58;pointer-events:none}
 #gauge{position:absolute;left:24px;top:20px;width:420px;background:rgba(0,0,0,.7);border-radius:16px;padding:10px 16px;border:2px solid #6c6}
 #gauge .l{font-size:24px;font-weight:800;display:flex;justify-content:space-between}
 #gbar{height:22px;background:#333;border-radius:11px;overflow:hidden;margin-top:6px}
@@ -263,7 +263,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 <div id="hud" class="layer hide">
   <div id="gauge"><div class="l"><span>🧟 감염 게이지</span><span id="gnum">0%</span></div><div id="gbar"><div id="gfill"></div></div></div>
   <div id="loc"></div>
-  <div id="hbtns"><button class="hb" id="bphone">📱 문자</button><button class="hb" id="bbag">🎒 가방</button><button class="hb" id="bmemo">📒 메모</button><button class="hb" id="bsnd">🔊</button></div>
+  <div id="hbtns"><button class="hb" id="bphone">📱 문자</button><button class="hb" id="bbag">🎒 가방</button><button class="hb" id="bsnd">🔊</button></div>
   <div id="green"></div>
 </div>
 
@@ -276,7 +276,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 
 <div id="door" class="layer hide"><div id="doorc">
   <h3>🔒 과학 준비실 문 (안쪽에서 막혀 있다)</h3>
-  <p>문에 가람쌤 글씨가 붙어 있다. 「비밀번호 = <b>재료 번호</b>를 교실 → 급식실 → 체육관 → 방송실 → 보건실 순서로」 (🎒 가방·📒 메모장에서 확인!)</p>
+  <p>문에 가람쌤 글씨가 붙어 있다. 「비밀번호 = <b>재료 번호</b>를 교실 → 급식실 → 체육관 → 방송실 → 보건실 순서로」 (🎒 가방·생존 일지에서 확인!)</p>
   <div id="dcode"></div><div id="dmsg"></div>
   <div id="dkeys"></div>
 </div></div>
@@ -290,7 +290,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 <div id="bag" class="layer hide"><div id="bagc">
   <h3>🎒 가방 · 치료제 재료 (기록 다시 보기)</h3>
   <div class="items" id="items"></div>
-  <div class="note">재료 아래 노란 숫자 = <b>재료 번호</b>. 📒 메모장에도 저장돼 있어요.</div>
+  <div class="note">재료 아래 노란 숫자 = <b>재료 번호</b>. 생존 일지의 같은 칸에 적혀 있는지 확인해요.</div>
   <div style="text-align:center;margin-top:16px"><button class="btn" id="bagok">닫기</button></div>
 </div></div>
 
@@ -305,7 +305,8 @@ button{font-family:inherit;cursor:pointer;border:none}
     <li><b>학교 지도</b>에서 가고 싶은 곳을 골라요. 순서는 마음대로!</li>
     <li><b>복도</b>에서는 좀비가 <b>뒤돌아 있을 때만</b> 한 걸음씩 움직여요.</li>
     <li>좀비가 된 <b>반 친구</b>를 누르면 문제를 내요. 다 맞히면 친구가 사람으로 돌아오고 <b>치료제 재료</b>를 줘요.</li>
-    <li>방은 깜깜해요. <b>🔦 손전등</b>으로 비춰 <b>단서</b>를 찾아요. 단서와 답은 <b>📒 메모장</b>에 저절로 저장돼요.</li>
+    <li>방은 깜깜해요. <b>🔦 손전등</b>으로 비춰 <b>단서</b>를 찾아요. </li>
+    <li>"<b>생존 일지에 적자</b>" 창이 뜨면 학습지(생존 일지)의 그 칸에 꼭 적어요.</li>
     <li><b>방송실·보건실</b>은 잠겨 있어요. <b>교무실·도서관</b>에서 열쇠를 찾아요!</li>
     <li>틀리면 <b>5초</b> 기다려야 하고, 감염 게이지가 조금 올라요. 힌트를 꼭 읽어요!</li>
     <li>재료 5개를 모아 <b>과학 준비실</b>로! 문 앞의 <b>반장 좀비</b>를 이겨야 가람쌤을 구해요!</li>
@@ -509,8 +510,10 @@ const WS={
  11:{zone:'2학년 복습',txt:'피를 멈추게 하는 혈액 성분 = ( <span class="ans">혈소판</span> )'},
  12:{zone:'2학년 복습',txt:'병균과 싸우는 혈액 성분 = ( <span class="ans">백혈구</span> )'},
  13:{zone:'과학 준비실',txt:'감염병 예방: 비누로 ( <span class="ans">손</span> ) 꼼꼼히 씻기'},
+ 14:{zone:'교무실',txt:'열쇠함 비밀번호 = ② + ④ = ( <span class="ans">11</span> )'},
+ 15:{zone:'도서관',txt:'카드키가 있던 책장 = ⑥번 칸 숫자 → ( <span class="ans">5</span> )번 책장'},
 };
-const N=['','①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬'];
+const N=['','①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮'];
 
 /* ===== 공용 창 ===== */
 function lockBtn(btn,sec,label,waitLabel){return new Promise(res=>{
@@ -545,7 +548,7 @@ async function wsNext(){
   show('#ws');$('#wsh').innerHTML=`📒 생존 일지 <b>[${w.zone}]</b> ${N[n]}번 칸에 적자!`;
   $('#wst').innerHTML=w.num!=null?`<b>${w.zone}</b> 재료 번호<span class="bignum">${w.num}</span>${N[n]}번 칸에 숫자 <span class="ans">${w.num}</span> 을(를) 적어요.`:`${N[n]}번 칸에 이렇게 적어요.\n\n${w.txt}`;
   await lockBtn($('#wsok'),WS_SEC,'적었어요','적는 중');await waitClick($('#wsok'));hide('#ws');cb&&cb();wsNext()}
-function wsAsync(n){window.__wsLog=(window.__wsLog||[]).concat(n);const w=WS[n];memo(w.zone,w.num!=null?`재료 번호 <span class="ans">${w.num}</span>`:w.txt,w.num!=null?'num':'ans');return Promise.resolve()}
+function wsAsync(n){return new Promise(r=>wsShow(n,r))}
 /* ===== 보완판: 그림 있는지 확인 (없으면 임시 그림) ===== */
 const IMGOK=new Set();
 ['f_minjun','fz_minjun','f_seoyeon','fz_seoyeon','f_jiho','fz_jiho','f_haeun','fz_haeun','f_doyun','fz_doyun','boss_z','boss_h','office','library','k_key','k_card',
@@ -554,7 +557,7 @@ const pick=(n,fb)=>IMGOK.has(n)?n+'.webp':fb;
 
 /* ===== 메모장 (학습지 대신) ===== */
 let MEMO=[];
-function memo(zone,txt,kind){if(MEMO.some(m=>m.txt===txt))return;MEMO.push({zone,txt,kind:kind||'ans'});toast('📒 메모장에 저장! · '+zone)}
+function memo(){}  // 메모장은 뺌 (학습지 사용)
 function toast(t){const d=el('div','toast',t);$('#stage').appendChild(d);setTimeout(()=>d.classList.add('out'),T0?10:1800);setTimeout(()=>d.remove(),T0?20:2400)}
 function showMemo(){const b=$('#memolist');b.innerHTML='';
   if(!MEMO.length)b.innerHTML='<p style="color:#678">아직 저장된 메모가 없어요.</p>';
@@ -597,31 +600,31 @@ async function clueCard(k,s){const c=$('#cluec');const src=pick(s.c,'');
 
 /* ===== 교무실 · 도서관 (열쇠 찾기) ===== */
 const EXTRA={office:{name:'교무실',bg:'office',fb:'hall2.webp',need:['classroom','cafeteria'],key:'key',kname:'🗝️ 방송실 열쇠',kimg:'k_key',opens:'방송실',
-   q:{type:'num',who:'열쇠함',tag:'🔒 교무실 열쇠함',sit:'벽의 열쇠함에 숫자 자물쇠가 달려 있다.\n포스트잇: 「비밀번호 = 민준이 재료 번호 + 서연이 재료 번호」\n(📒 메모장이나 🎒 가방에서 재료 번호를 찾아봐!)',tx:'열쇠함 비밀번호는?',ans:[11],unit:'',hint:'🎒 가방: 교실 재료 번호와 급식실 재료 번호를 더해.',big:'4 + 7 = 11'}},
+   q:{type:'num',who:'열쇠함',tag:'🔒 교무실 열쇠함',sit:'벽의 열쇠함에 숫자 자물쇠가 달려 있다.\n포스트잇: 「비밀번호 = 민준이 재료 번호 + 서연이 재료 번호」\n(생존 일지 ②④칸이나 🎒 가방에서 재료 번호를 찾아봐!)',tx:'열쇠함 비밀번호는?',ans:[11],unit:'',hint:'🎒 가방: 교실 재료 번호와 급식실 재료 번호를 더해.',big:'4 + 7 = 11'}},
  library:{name:'도서관',bg:'library',fb:'hall.webp',need:['gym'],key:'card',kname:'💳 보건실 카드키',kimg:'k_card',opens:'보건실',
-   q:{type:'choice',who:'책장',tag:'📚 도서관 책장',sit:'책장이 여러 개 있다. 안내판 쪽지: 「보건실 카드키는 <b>지호가 준 재료 번호</b>와 같은 번호 책장에!」\n(📒 메모장이나 🎒 가방에서 체육관 재료 번호를 찾아봐!)',tx:'몇 번 책장을 뒤져 볼까?',opts:['2번 책장','4번 책장','5번 책장','7번 책장','8번 책장'],ans:'5번 책장',hint:'🎒 가방에서 체육관(지호) 재료 번호를 확인해.',big:'땀 한 방울의 번호 = 5'}}};
+   q:{type:'choice',who:'책장',tag:'📚 도서관 책장',sit:'책장이 여러 개 있다. 안내판 쪽지: 「보건실 카드키는 <b>지호가 준 재료 번호</b>와 같은 번호 책장에!」\n(생존 일지 ⑥칸이나 🎒 가방에서 체육관 재료 번호를 찾아봐!)',tx:'몇 번 책장을 뒤져 볼까?',opts:['2번 책장','4번 책장','5번 책장','7번 책장','8번 책장'],ans:'5번 책장',hint:'🎒 가방에서 체육관(지호) 재료 번호를 확인해.',big:'땀 한 방울의 번호 = 5'}}};
 async function playExtra(k){const x=EXTRA[k];setScene(pick(x.bg,x.fb),'📍 '+x.name);show('#hud');hide('#map');
   if(!S.seen[k]){S.seen[k]=1;await say('',k==='office'?'교무실이다. 선생님들은 아무도 없다… 서류가 바닥에 흩어져 있다. 어두워서 잘 안 보인다.':'도서관이다. 책이 바닥에 쏟아져 있고 달빛만 비친다. 어디에 뭐가 있을까?',{btn:'손전등 켜기'});
     await searchRoom(k,x.name);saveGame()}
   if(!x.need.every(z=>S.done[z])){const who=x.need.map(z=>ZONES[z].friend).join('·');
     await say('',`비밀번호를 풀려면 <b>${who}</b>의 재료 번호가 필요하다. 아직 모른다…\n먼저 ${x.need.map(z=>ZONES[z].name).join('·')}에 가서 친구를 구하자!`,{btn:'지도 보기'});openMap();return}
-  await ask(x.q);sfx.heal();S.keys[x.key]=1;S.done[k]=true;
+  await ask(x.q);sfx.heal();S.keys[x.key]=1;S.done[k]=true;await wsAsync(k==='office'?14:15);
   await say('',`<img src="${pick(x.kimg,'')}" style="height:150px;vertical-align:middle;margin-right:12px;${IMGOK.has(x.kimg)?'':'display:none'}"><b>${x.kname}</b>을(를) 찾았다! 이제 <b>${x.opens}</b>에 들어갈 수 있다.`,{btn:'챙긴다'});
   memo(x.name,`${x.kname} 획득 → ${x.opens} 문이 열린다`,'key');saveGame();openMap()}
 
 /* ===== 반장 좀비 보스전 ===== */
 const BOSSQ=[
- {type:'choice',tag:'자극과 반응',sit:'반장 좀비: "크아아… 뜨거운 급식 냄비를 만졌는데…"',tx:'뜨거움을 받아들이는 감각기관은?',opts:['피부','귀','코','혀'],ans:'피부',hint:'📒 메모장: 눈·귀·코·혀·피부 = 감각기관. 뜨거움은 몸 겉에서 느껴.',big:'몸을 감싸는 것! 피부'},
- {type:'choice',tag:'화학 반응',sit:'반장 좀비: "크르르… 새 물질이… 생기는 건…?"',tx:'새로운 물질이 생기는 화학 변화는?',opts:['철이 녹슨다','얼음이 녹는다','종이를 자른다','물이 끓는다'],ans:'철이 녹슨다',hint:'📒 급식실 단서: 녹슨 국자!',big:'빨갛게 녹스는 것! 철이 녹슨다'},
+ {type:'choice',tag:'자극과 반응',sit:'반장 좀비: "크아아… 뜨거운 급식 냄비를 만졌는데…"',tx:'뜨거움을 받아들이는 감각기관은?',opts:['피부','귀','코','혀'],ans:'피부',hint:'단서: 눈·귀·코·혀·피부 = 감각기관. 뜨거움은 몸 겉에서 느껴.',big:'몸을 감싸는 것! 피부'},
+ {type:'choice',tag:'화학 반응',sit:'반장 좀비: "크르르… 새 물질이… 생기는 건…?"',tx:'새로운 물질이 생기는 화학 변화는?',opts:['철이 녹슨다','얼음이 녹는다','종이를 자른다','물이 끓는다'],ans:'철이 녹슨다',hint:'급식실 단서: 녹슨 국자!',big:'빨갛게 녹스는 것! 철이 녹슨다'},
  {type:'choice',tag:'운동과 에너지',sit:'반장 좀비: "나는… 20 m를… 4초 만에 왔다…"',tx:'반장 좀비의 속력은? (속력 = 이동 거리 ÷ 걸린 시간)',opts:['5 m/s','80 m/s','16 m/s','24 m/s'],ans:'5 m/s',hint:'20을 4로 나눠 봐.',big:'20 ÷ 4 = 5 m/s'},
- {type:'choice',tag:'날씨와 바다',sit:'반장 좀비: "바람아… 불어라… 어느 쪽으로…?"',tx:'바람은 어디에서 어디로 불까?',opts:['기압이 높은 곳 → 낮은 곳','기압이 낮은 곳 → 높은 곳','바다 → 하늘','땅속 → 땅 위'],ans:'기압이 높은 곳 → 낮은 곳',hint:'📒 방송실 단서: 일기도 H → L',big:'높은 곳 → 낮은 곳'},
- {type:'choice',tag:'생식과 유전',sit:'반장 좀비: "우리 엄마도… 나도… 쌍꺼풀…"',tx:'부모의 특징이 자녀에게 전해지는 것은?',opts:['유전','소화','증발','호흡'],ans:'유전',hint:'📒 보건실 단서: 가족사진',big:'부모를 닮는 것! 유전'}];
+ {type:'choice',tag:'날씨와 바다',sit:'반장 좀비: "바람아… 불어라… 어느 쪽으로…?"',tx:'바람은 어디에서 어디로 불까?',opts:['기압이 높은 곳 → 낮은 곳','기압이 낮은 곳 → 높은 곳','바다 → 하늘','땅속 → 땅 위'],ans:'기압이 높은 곳 → 낮은 곳',hint:'방송실 단서: 일기도 H → L',big:'높은 곳 → 낮은 곳'},
+ {type:'choice',tag:'생식과 유전',sit:'반장 좀비: "우리 엄마도… 나도… 쌍꺼풀…"',tx:'부모의 특징이 자녀에게 전해지는 것은?',opts:['유전','소화','증발','호흡'],ans:'유전',hint:'보건실 단서: 가족사진',big:'부모를 닮는 것! 유전'}];
 async function bossFight(){setScene('lab.webp','📍 과학 준비실 앞');show('#hud');
   const bz=spr(pick('boss_z','z_pe.webp'),800,920,IMGOK.has('boss_z')?860:820,'sway zgreen');bz.style.zIndex=2;
   sfx.growl();shake();speak('크아아아! 여긴 못 지나간다!',.3,.6);
   const hp=el('div','bosshp',`<b>👑 반장 좀비</b><div class="hb"><i id="bhp"></i></div>`);$('#sprites').appendChild(hp);
   await say('','준비실 문 앞을 거대한 그림자가 막아섰다! 팔에 빨간 완장… 우리 반 <b>반장</b>이다!\n"크아아! 여긴… 못 지나간다…!"',{btn:'치료제 스프레이 꺼내기'});
-  await say('','가람쌤 문자: "반장도 문제를 맞힐 때마다 정신이 돌아와! 지금까지 배운 5가지를 떠올려! 📒 메모장을 봐도 돼!"',{btn:'싸운다!'});
+  await say('','가람쌤 문자: "반장도 문제를 맞힐 때마다 정신이 돌아와! 지금까지 배운 5가지를 떠올려! 생존 일지를 봐도 돼!"',{btn:'싸운다!'});
   for(let i=0;i<BOSSQ.length;i++){await ask(BOSSQ[i],`👑 반장 좀비 (체력 ${BOSSQ.length-i}/${BOSSQ.length})`,pick('boss_z','z_pe.webp'));
     spray();shake();$('#bhp').style.width=((BOSSQ.length-i-1)/BOSSQ.length*100)+'%';const f=1-(i+1)/BOSSQ.length;bz.style.filter=`sepia(${.4*f}) hue-rotate(${50*f}deg) saturate(${1+.6*f})`;await sleep(T0?0:700)}
   hp.remove();await transform(bz,pick('boss_h','h_boy.webp'));
@@ -816,7 +819,7 @@ function mgLocker(){return new Promise(res=>{
   const btn=el('button','mgbtn btn');btn.textContent='😤 꾹! 숨 참기';btn.style.cssText+=';right:60px;bottom:60px;font-size:40px';body.appendChild(btn);
   const g=el('div','');g.style.cssText='position:absolute;left:60px;bottom:70px;width:460px;background:rgba(0,0,0,.75);border-radius:18px;padding:12px 18px;font-size:26px;font-weight:800';g.innerHTML='🫁 숨<div style="height:24px;background:#333;border-radius:12px;margin-top:6px;overflow:hidden"><div id="lb" style="height:100%;width:100%;background:#5ee08a"></div></div>';body.appendChild(g);
   let hold=false,x,breath,iv,done=false,gap=0,round=0;const RZ=[['z_pe.webp',10],['z_boy.webp',12],['z_girl.webp',13]];
-  const rt=el('div','');rt.style.cssText='position:absolute;right:60px;top:10px;font-size:34px;font-weight:900;color:#ffd54a;text-shadow:2px 2px 0 #000';body.appendChild(rt);
+  const rt=el('div','');rt.style.cssText='position:absolute;right:60px;top:100px;font-size:34px;font-weight:900;color:#ffd54a;text-shadow:2px 2px 0 #000';body.appendChild(rt);
   btn.onpointerdown=e=>{hold=true;btn.style.background='#ff9a3c'};const up=()=>{hold=false;btn.style.background=''};btn.onpointerup=up;btn.onpointerleave=up;
   const run=()=>{x=-300;breath=100;z.src=RZ[round][0];rt.textContent=`🧟 ${round+1} / 3`;clearInterval(iv);iv=setInterval(async()=>{
     if(!$('#lb')){clearInterval(iv);return}
@@ -972,7 +975,7 @@ function showBag(focus){
     if(focus===k)d.style.outline='6px solid #ffd54a';it.appendChild(d)});
   show('#bag')}
 $('#bagok').onclick=()=>hide('#bag');
-$('#bbag').onclick=()=>showBag();$('#bmemo').onclick=()=>showMemo();$('#memook').onclick=()=>hide('#memo');
+$('#bbag').onclick=()=>showBag();
 $('#bphone').onclick=async()=>{if(!PHONE_LOG.length)return;$('#phmsgs').innerHTML='';const box=$('#phmsgs');PHONE_LOG.forEach(m=>{const b=el('div','bub'+(m.page?' page':''));b.innerHTML=(m.page?'<span class="page-h">📸 교무수첩 찢긴 쪽 사진</span>':'')+m.t;box.appendChild(b)});box.scrollTop=box.scrollHeight;show('#phone');$('#phok').disabled=false;$('#phok').textContent='닫기';$('#phok').onclick=()=>hide('#phone')};
 $('#bsnd').onclick=()=>{SND=!SND;$('#bsnd').textContent=SND?'🔊':'🔇'};
 
@@ -986,7 +989,7 @@ function doorCode(){return new Promise(res=>{
   const ok=el('button','','확인');ok.style.background='#5ee08a';ok.onclick=async()=>{if(locked||v.length<5)return;
     if(v===CODE){sfx.heal();$('#dmsg').textContent='철컥! 문이 열린다!';await sleep(900);hide('#door');$('#sbg').style.filter='';res(labRoom())}
     else{sfx.no();gset(S.gauge+5);locked=true;kb.forEach(b=>b.disabled=true);v='';draw();let t=WRONG_SEC;
-      while(t>0){$('#dmsg').textContent=`❌ 틀렸어요. 🎒 가방이나 📒 메모장의 재료 번호를 순서대로!\n⏳ ${t}초 뒤에 다시`;await new Promise(r=>setTimeout(r,1000));t--}
+      while(t>0){$('#dmsg').textContent=`❌ 틀렸어요. 생존 일지 ②④⑥⑧⑩ 칸 숫자를 순서대로! (🎒 가방에서도 볼 수 있어요)\n⏳ ${t}초 뒤에 다시`;await new Promise(r=>setTimeout(r,1000));t--}
       $('#dmsg').textContent='💡 교실 → 급식실 → 체육관 → 방송실 → 보건실 순서';locked=false;kb.forEach(b=>b.disabled=false)}};
   keys.appendChild(ok);kb.push(ok);$('#dmsg').textContent='';
 })}
@@ -1012,25 +1015,25 @@ async function ending(){
   setScene('arm_bandage.webp','');const g0=S.gauge;gset(0);
   await say('','팔의 초록 핏줄이 스르르 사라졌다. 가람쌤이 남은 치료제를 방송실 환기구로 뿌렸다. 학교 전체에 초록 안개가 퍼진다…',{nows:true});
   const e=$('#endc');e.innerHTML='';show('#endc');e.style.background='url(ending.webp) center/cover';
-  const lu=el('div','lineup');[['h_boy','민준'],['h_girl','서연'],['teacher','가람쌤'],['h_boy','지호'],['h_girl','하은'],['h_boy','도윤']].forEach(([s,n],i)=>{const d=el('div','');d.innerHTML=`<img src="${s==="teacher"?TEACH:s+".webp"}" style="${s==='teacher'?'height:560px':''}${i>2&&s!=='teacher'?';transform:scaleX(-1)':''}">${n}`;lu.appendChild(d)});e.appendChild(lu);
+  const lu=el('div','lineup');[[pick('f_minjun','h_boy.webp').replace('.webp',''),'민준'],[pick('f_seoyeon','h_girl.webp').replace('.webp',''),'서연'],['teacher','가람쌤'],[pick('f_jiho','h_boy.webp').replace('.webp',''),'지호'],[pick('f_haeun','h_girl.webp').replace('.webp',''),'하은'],[pick('f_doyun','h_boy.webp').replace('.webp',''),'도윤']].forEach(([s,n],i)=>{const d=el('div','');d.innerHTML=`<img src="${s==="teacher"?TEACH:s+".webp"}" style="${s==='teacher'?'height:560px':''}${i>2&&s!=='teacher'?';transform:scaleX(-1)':''}">${n}`;lu.appendChild(d)});e.appendChild(lu);
   const end=g0<40?['🏆 완벽 생존 엔딩','감염 게이지를 낮게 지켜 냈어요! 몸도 마음도 멀쩡!']:g0<80?['😅 아슬아슬 생존 엔딩','조금 위험했지만 무사히 돌아왔어요!']:['🧟‍♂️ 반쯤 좀비 엔딩','치료는 됐는데… 머리카락 한 가닥이 아직 초록색이에요. ㅋㅋ'];
   const box=el('div','');box.id='endbox';box.innerHTML=`<h2>${end[0]}</h2><p>${end[1]} (마지막 감염 게이지 ${Math.round(g0)}%) · 반 친구 5명 전원 구출!</p>
    <div class="rev">📚 <b>3학년 때 다시 만날 내용</b><br>· 감각기관과 뇌 (자극과 반응) · 물리 변화와 화학 변화, 질량 보존 (화학 반응)<br>· 속력, 자유 낙하, 위치·운동 에너지 (운동과 에너지) · 구름, 바람, 바닷물 (날씨와 바다)<br>· 세포분열, 유전, 염색체 (생식과 유전) · 감염병 예방, 지진 대피 (재해·재난과 안전)</div>
    <p style="margin-top:14px"><button class="btn" id="lastbtn">가람쌤의 마지막 한마디</button></p>`;
   e.appendChild(box);
   await waitClick($('#lastbtn'));box.remove();
-  const b=el('div','bubble','"다들 고생했어~ 그런데…"');b.style.left='560px';b.style.top='140px';e.appendChild(b);await sleep(1800);
+  const b=el('div','bubble','"다들 고생했어~ 그런데…"');b.style.cssText+=';left:180px;right:180px;top:140px;white-space:normal;text-align:center;line-height:1.35';e.appendChild(b);await sleep(1800);
   b.innerHTML='"5교시에 엎드려 잔 사람… 누구지? 😏"';b.style.fontSize='50px';b.style.background='#c8ff7a';speak('5교시에 엎드려 잔 사람 누구지?');shake();await sleep(2200);
   await sleep(400);
   b.innerHTML='"농담이야~ 😆 그런데… 3학년 때는 수업 시간에 안 졸고, 선생님 말 잘 들을 거지?"';b.style.fontSize='44px';b.style.background='#fff';speak('3학년 때는 수업 시간에 안 졸고, 선생님 말 잘 들을 거지?',1.2,1);
-  await new Promise(res=>{const yn=el('div','');yn.id='yn';yn.style.cssText='position:absolute;left:0;right:0;top:250px;height:120px';
+  await new Promise(res=>{const yn=el('div','');yn.id='yn';yn.style.cssText='position:absolute;left:0;right:0;top:330px;height:120px';
     const y=el('button','btn green','예! 잘 들을게요 🙋');y.id='byes';y.style.cssText='position:absolute;left:430px;top:0;font-size:40px';
     const n=el('button','btn red','아니요');n.id='bno2';n.style.cssText='position:absolute;left:930px;top:0;font-size:40px;transition:left .25s,top .25s';
     let tries=0;const run=()=>{tries++;sfx.no();if(tries>=3){n.textContent='예! 잘 들을게요 🙋';n.className='btn green';n.onclick=()=>{yn.remove();res()};b.innerHTML='"후후, 버튼도 예로 바뀌었네~ 😏"';return}
       n.style.left=(200+Math.random()*900)+'px';n.style.top=(Math.random()*120-60)+'px';b.innerHTML=['"응? 잘 안 보이는데~ 😏"','"한 번만 더 생각해 봐~ 🧟"'][tries-1]};
     n.onclick=run;y.onclick=()=>{yn.remove();res()};yn.append(y,n);e.appendChild(yn)});
-  sfx.heal();b.innerHTML='"가람쌤 구출 성공! 정말 고마워!<br>이 화면을 들고 <u>선생님께 보여 주자</u>!"';b.style.fontSize='40px';b.style.background='#fff';b.style.left='300px';b.style.whiteSpace='normal';b.style.width='1000px';b.style.textAlign='center';speak('가람쌤 구출 성공! 이제 생존 일지를 들고 앞으로 나와서 검사받자!',1.2,1);
-  const fin=el('div','bigtxt','🎉 탈출 성공! 이 화면을 선생님께 보여 주기');fin.style.top='40px';fin.style.fontSize='56px';e.appendChild(fin);window.__END=end[0];
+  sfx.heal();b.innerHTML='"가람쌤 구출 성공! 정말 고마워!<br>이제 <u>생존 일지를 들고 앞으로 나와서</u> 검사받자!"';b.style.fontSize='40px';b.style.background='#fff';b.style.left='180px';b.style.whiteSpace='normal';b.style.width='1000px';b.style.textAlign='center';speak('가람쌤 구출 성공! 이제 생존 일지를 들고 앞으로 나와서 검사받자!',1.2,1);
+  const fin=el('div','bigtxt','🎉 탈출 성공! 📒 생존 일지 들고 선생님께 검사받기');fin.style.top='40px';fin.style.fontSize='56px';e.appendChild(fin);window.__END=end[0];
 }
 
 /* ===== 시작 ===== */
