@@ -194,6 +194,8 @@ button{font-family:inherit;cursor:pointer;border:none}
 .bosshp .hb{height:26px;background:#333;border-radius:13px;overflow:hidden;margin-top:6px}.bosshp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f33,#f93);transition:width .6s}
 .spr-p{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#dfffb0,#5ee08a);animation:sprayp .9s ease-out forwards;z-index:6}
 @keyframes sprayp{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.obs{pointer-events:none}.obs svg{width:100%;height:100%;filter:drop-shadow(0 10px 8px rgba(0,0,0,.7))}.obs b{position:absolute;left:22%;top:-56px;transform:translateX(-50%);font-size:44px;color:#ffd54a;text-shadow:3px 3px 0 #000;white-space:nowrap;opacity:0}.obs.warn b{opacity:1;animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.12)}}
 .morph{animation:morph .5s infinite}@keyframes morph{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.04)}}
 /* 학습지 알림 */
 #ws{z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
@@ -551,7 +553,7 @@ async function wsNext(){
 function wsAsync(n){return new Promise(r=>wsShow(n,r))}
 /* ===== 보완판: 그림 있는지 확인 (없으면 임시 그림) ===== */
 const IMGOK=new Set();
-['f_minjun','fz_minjun','f_seoyeon','fz_seoyeon','f_jiho','fz_jiho','f_haeun','fz_haeun','f_doyun','fz_doyun','boss_z','boss_h','office','library','k_key','k_card',
+['ob_desk','ob_light','f_minjun','fz_minjun','f_seoyeon','fz_seoyeon','f_jiho','fz_jiho','f_haeun','fz_haeun','f_doyun','fz_doyun','boss_z','boss_h','office','library','k_key','k_card',
  'c_class1','c_class2','c_cafe1','c_cafe2','c_gym1','c_gym2','c_broad1','c_broad2','c_nurse1','c_nurse2'].forEach(n=>{const i=new Image();i.onload=()=>IMGOK.add(n);i.src=n+'.webp'});
 const pick=(n,fb)=>IMGOK.has(n)?n+'.webp':fb;
 
@@ -851,7 +853,7 @@ async function horde(mode){
   L.remove()}
 function mgRunner(){return new Promise(res=>{
   show('#hud');$('#loc').textContent='🏃 복도 → 과학 준비실';
-  const body=mgOpen('🏃 준비실까지 달려!','◀ ▶ 버튼으로 줄을 바꿔 좀비를 피하자. 부딪혀도 괜찮아, 감염 게이지만 조금 올라가!');
+  const body=mgOpen('🏃 준비실까지 달려!','');
   $('#mg').style.background='url(hall.webp) center/cover';
   const LX=[500,800,1100];let lane=1;
   const me=el('div','');me.style.cssText='position:absolute;bottom:-10px;transition:left .15s;transform:translateX(-50%);z-index:5;text-align:center';
@@ -859,13 +861,37 @@ function mgRunner(){return new Promise(res=>{
   const pl=()=>me.style.left=LX[lane]+'px';pl();
   const bl=el('button','mgbtn btn green','◀');bl.style.cssText+=';left:60px;bottom:60px';const br=el('button','mgbtn btn green','▶');br.style.cssText+=';right:60px;bottom:60px';
   bl.onclick=()=>{lane=Math.max(0,lane-1);pl()};br.onclick=()=>{lane=Math.min(2,lane+1);pl()};body.append(bl,br);
-  const pr=el('div','');pr.style.cssText='position:absolute;left:300px;right:300px;top:0;height:28px;background:#333;border-radius:14px;overflow:hidden';pr.innerHTML='<div id="rb" style="height:100%;width:0;background:#ffd54a"></div>';body.appendChild(pr);
-  const zs=[];let t=0,hits=0;const DUR=T0?20:300;  // 15초
+  const pr=el('div','');pr.style.cssText='position:absolute;left:420px;right:420px;top:40px;height:22px;background:rgba(0,0,0,.6);border:3px solid #ffd54a;border-radius:14px;overflow:hidden';pr.innerHTML='<div id="rb" style="height:100%;width:0;background:#ffd54a"></div>';body.appendChild(pr);
+  const OBSVG={desk:`<svg viewBox="0 0 400 160" preserveAspectRatio="none"><rect x="10" y="20" width="380" height="34" rx="6" fill="#c98a4b" stroke="#6b4423" stroke-width="5" transform="rotate(-4 200 37)"/><rect x="30" y="54" width="14" height="96" fill="#6b747c"/><rect x="356" y="44" width="14" height="106" fill="#6b747c"/><rect x="60" y="60" width="280" height="46" fill="#a7b0b8" stroke="#6b747c" stroke-width="4"/><rect x="80" y="10" width="70" height="14" fill="#4c7bd9"/></svg>`,
+   light:`<svg viewBox="0 0 400 140" preserveAspectRatio="none"><line x1="70" y1="0" x2="90" y2="70" stroke="#333" stroke-width="4"/><line x1="330" y1="0" x2="300" y2="40" stroke="#333" stroke-width="4"/><g transform="rotate(8 200 70)"><rect x="20" y="58" width="360" height="30" rx="6" fill="#8d959c" stroke="#555" stroke-width="4"/><rect x="34" y="84" width="332" height="16" rx="8" fill="#f4fbff"/><rect x="34" y="84" width="332" height="16" rx="8" fill="#bfefff" opacity=".7"><animate attributeName="opacity" values=".9;.1;.9;.2;.9" dur=".5s" repeatCount="indefinite"/></rect></g><path d="M300 104 l10 14 l-12 0 l14 18" stroke="#ffe066" stroke-width="5" fill="none"/></svg>`};
+  const obImg=k=>IMGOK.has('ob_'+k)?`<img src="ob_${k}.webp" style="width:100%;height:100%;object-fit:contain">`:OBSVG[k];
+  let act=null,actUntil=0;
+  const meImg=me.querySelector('img');
+  const doAct=a=>{if(Date.now()<actUntil)return;act=a;actUntil=Date.now()+(T0?99999:750);sfx.step();
+    if(a==='jump'){me.style.transform='translateX(-50%) translateY(-190px)';me.style.transition='left .15s, transform .3s ease-out'}
+    else{meImg.style.height='190px';meImg.style.marginTop='140px'}
+    setTimeout(()=>{me.style.transform='translateX(-50%)';meImg.style.height='330px';meImg.style.marginTop='0'},T0?10:620)};
+  const bj=el('button','mgbtn btn','⬆ 점프');bj.style.cssText+=';left:260px;bottom:60px;background:#ffd54a';bj.onclick=()=>doAct('jump');
+  const bd=el('button','mgbtn btn','⬇ 숙이기');bd.style.cssText+=';right:260px;bottom:60px;background:#7fd0ff';bd.onclick=()=>doAct('duck');body.append(bj,bd);[bl,br,bj,bd].forEach(b=>b.style.zIndex=10);
+  const key=e=>{if(!$('#rb')){removeEventListener('keydown',key);return}if(e.key==='ArrowLeft')bl.onclick();if(e.key==='ArrowRight')br.onclick();if(e.key==='ArrowUp'||e.key===' ')doAct('jump');if(e.key==='ArrowDown')doAct('duck')};addEventListener('keydown',key);
+  $('#mgd').innerHTML='◀ ▶ 줄 바꿔 좀비 피하기 · 🪑 쓰러진 책상은 <b>⬆ 점프</b> · 💡 떨어진 형광등은 <b>⬇ 숙이기</b>!';
+  const zs=[],obs=[];let t=0,hits=0;const DUR=T0?40:500;  // 25초
+  const PLAN=['z','desk','z','light','z','z','desk','light','z','desk','z','light','z','desk','light'];let pi=0;
   const iv=setInterval(()=>{if(!$('#rb')){clearInterval(iv);return}t++;$('#rb').style.width=(t/DUR*100)+'%';
-    if(t%(T0?4:25)===0&&t<DUR-20){const l=Math.random()*3|0;const z=el('img','spr');z.src=['z_walk.webp','z_crawl.webp','z_boy.webp','z_girl.webp'][Math.random()*4|0];z.dataset.l=l;z.dataset.p=0;z.style.height='120px';body.appendChild(z);zs.push(z)}
+    if(t%(T0?2:30)===0&&t<DUR-40){const k=PLAN[pi++%PLAN.length];
+      if(k==='z'){const l=Math.random()*3|0;const z=el('img','spr');z.src=['z_walk.webp','z_crawl.webp','z_boy.webp','z_girl.webp'][Math.random()*4|0];z.dataset.l=l;z.dataset.p=0;z.style.height='120px';body.appendChild(z);zs.push(z)}
+      else{const o=el('div','obs',obImg(k)+`<b>${k==='desk'?'⬆ 점프!':'⬇ 숙여!'}</b>`);o.dataset.k=k;o.dataset.p=0;o.style.cssText='position:absolute;z-index:3';body.insertBefore(o,me);obs.push(o)}}
     for(const z of zs.slice()){let p=+z.dataset.p+(T0?.2:.019);z.dataset.p=p;const l=+z.dataset.l;const xx=800+(LX[l]-800)*p,yy=60+p*560,h=80+p*260;z.style.left=(xx-h*.3)+'px';z.style.top=(yy-h+120)+'px';z.style.height=h+'px';
       if(p>=1){if(l===lane&&!window.__mgAuto){hits++;gset(S.gauge+3);sfx.no();shake()}z.remove();zs.splice(zs.indexOf(z),1)}}
-    if(t>=DUR){clearInterval(iv);$('#mg').style.background='';horde('near').then(()=>mgWin(hits?`도착! (좀비와 ${hits}번 부딪혔다)`:'도착! 한 번도 안 부딪혔다!')).then(res)}},50);
+    for(const o of obs.slice()){let p=+o.dataset.p+(T0?.2:.017);o.dataset.p=p;const k=o.dataset.k;const w=160+p*1000;
+      if(k==='desk'){const h=w*.38;o.style.left=(800-w/2)+'px';o.style.width=w+'px';o.style.height=h+'px';o.style.top=(330+p*560-h)+'px'}
+      else{const h=w*.33;o.style.left=(800-w/2)+'px';o.style.width=w+'px';o.style.height=h+'px';o.style.top=(150+p*180-h*.4)+'px'}
+      o.classList.toggle('warn',p>.35);
+      if(p>=1){const ok=window.__mgAuto||(act===(k==='desk'?'jump':'duck')&&Date.now()<actUntil);
+        if(!ok){hits++;gset(S.gauge+3);sfx.no();shake();const m=el('div','bigtxt',k==='desk'?'쿵! 책상에 걸렸다!':'퍽! 형광등에 부딪혔다!');m.style.top='300px';m.style.fontSize='54px';m.style.zIndex=9;body.appendChild(m);setTimeout(()=>m.remove(),700)}
+        else{const m=el('div','bigtxt',k==='desk'?'휙! 넘었다!':'휴! 피했다!');m.style.top='300px';m.style.fontSize='50px';m.style.zIndex=9;m.style.textShadow='3px 3px 0 #000,0 0 18px #5ee08a';body.appendChild(m);setTimeout(()=>m.remove(),500)}
+        o.remove();obs.splice(obs.indexOf(o),1)}}
+    if(t>=DUR){clearInterval(iv);removeEventListener('keydown',key);$('#mg').style.background='';horde('near').then(()=>mgWin(hits?`도착! (${hits}번 부딪혔다)`:'도착! 한 번도 안 부딪혔다!')).then(res)}},50);
   window.__mg.solve=()=>{window.__mgAuto=true};
 })}
 
