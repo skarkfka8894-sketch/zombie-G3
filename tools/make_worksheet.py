@@ -59,7 +59,7 @@ h1 span{{color:#fff}}
 <div class="who">학번 <b></b> 이름 <b style="width:130px"></b></div></div>
 <div class="goal">📚 <b>오늘의 목표</b>: 3학년 과학을 <b>미리 살짝 맛보는 아주 쉬운 예습</b>! 아직 안 배웠어도 괜찮아요. 게임 속 설명을 잘 읽고, <b>"생존 일지에 적자"</b> 창이 뜨면 그 번호 칸에 적어요. (구역 순서는 자유!)</div>
 <div class="grid">{cards}</div>
-<div class="keys"><div class="ln"><span class="no">⑭</span><span><b>🗂️ 교무실</b> 열쇠함 비밀번호 = ② + ④ = {bl('11',70)}</span></div><div class="ln"><span class="no">⑮</span><span><b>📚 도서관</b> 카드키 책장 = ⑥ → {bl('5',50)} 번 책장</span></div></div>
+<div class="keys"><div class="ln"><span class="no">⑭</span><span style="white-space:nowrap"><b>🗂️ 교무실 열쇠함</b> = ②+④ → {bl('11',60)}</span></div><div class="ln"><span class="no">⑮</span><span style="white-space:nowrap"><b>📚 도서관 카드키</b> = ⑥ → {bl('5',50)}번 책장</span></div></div>
 <div class="lab"><div class="rh"><span class="rn">🧪 과학 준비실</span><span class="ru">재해·재난과 안전</span><span class="fr">🧑‍🏫 가람쌤 구출 <span class="ck"></span></span></div>
 <div class="code"><span>🔒 준비실 문 비밀번호<br><small style="font-weight:600;font-size:12.5px">위 ②④⑥⑧⑩ 칸의 재료 번호를 차례로 옮겨 적어요</small></span>{''.join(f'<i><em>{d if teacher else ""}</em><u>{c}</u></i>' for c,d in zip('②④⑥⑧⑩','47528'))}</div>
 <div class="ln" style="margin-top:6px"><span class="no">⑬</span><span>감염병 예방: 비누로 {bl('손',70)} 꼼꼼히 씻기</span></div></div>
