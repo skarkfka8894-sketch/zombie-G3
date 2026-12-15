@@ -23,6 +23,12 @@ async def main():
           if name not in seen_mg:
             seen_mg.append(name);await W(300);await pg.screenshot(path=SH+f'5{len(seen_mg)}_mg.png')
           await pg.evaluate('window.__mg&&window.__mg.solve&&window.__mg.solve()');await W(300);continue
+        if await pg.is_visible('#clue'):
+          if 'clue' not in seen_mg: seen_mg.append('clue');await pg.screenshot(path=SH+'41_clue.png')
+          await pg.click('#clueok');await W(80);continue
+        if await pg.locator('#srch').count():
+          if 'srch' not in seen_mg: seen_mg.append('srch');await W(200);await pg.screenshot(path=SH+'40_search.png')
+          await pg.evaluate('window.__search&&window.__search.solve()');await W(200);continue
         if await pg.is_visible('#ws'):
           await pg.click('#wsok');await W(80);continue
         if await pg.is_visible('#phone'):
@@ -45,14 +51,15 @@ async def main():
           await pg.screenshot(path=SH+'90_end.png');await pg.click('#lastbtn')
           await pg.wait_for_selector('#bno2',timeout=8000);await pg.click('#bno2');await W(300);await pg.screenshot(path=SH+'92_no.png')
           await pg.evaluate("document.querySelector('#byes').click()");await W(800)
-          assert '검사' in await pg.inner_text('#endc');return 'end'
+          assert '선생님께' in await pg.inner_text('#endc');return 'end'
         await W(100)
       return 'timeout'
     wrong_once={'v':0}
     seen_mg=[]
     async def solve():
       tx=await pg.inner_text('#qtx')
-      q=await pg.evaluate('''t=>{for(const k in Q)for(const q of Q[k])if(q.tx===t)return q;return null}''',tx)
+      q=await pg.evaluate('''t=>{for(const k in Q)for(const q of Q[k])if(q.tx===t)return q;for(const q of BOSSQ)if(q.tx===t)return q;for(const k in EXTRA)if(EXTRA[k].q.tx===t)return EXTRA[k].q;return null}''',tx)
+      if 'BOSS' not in seen_mg and await pg.locator('.bosshp').count(): seen_mg.append('BOSS');await pg.screenshot(path=SH+'60_boss.png')
       if q is None and '수첩 순서' in tx: q={'type':'order','seq':['💧 눈물 한 방울','🍞 구운 빵 조각','🌊 짠 바닷물','🧫 세포 배양액','💦 땀 한 방울']}
       assert q,tx
       t=q['type']
@@ -93,14 +100,16 @@ async def main():
           except Exception: pass
         await W(30)
     r=await pump();shots=0
-    order=['cafeteria','gym','broadcast','nurse','lab']
+    order=['broadcast','cafeteria','gym','office','broadcast','library','nurse','lab']
     seen=[]
     while r!='end':
       if r=='map':
         await pg.screenshot(path=SH+f'3{len(seen)}_map.png')
         k=order[len(seen)];seen.append(k)
-        if k=='gym':
-          pass
+        if k=='broadcast' and len(seen)==1:  # 잠긴 방 확인
+          await pg.click('.zone[data-k=broadcast]');await W(200);await pg.screenshot(path=SH+'35_locked.png')
+          if await pg.is_visible('#dlg'): await pg.click('#dnext');await W(100)
+          continue
         await pg.click(f'.zone[data-k={k}]');await W(150)
       elif r=='sneak':await sneak()
       elif r=='door':

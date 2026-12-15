@@ -173,6 +173,28 @@ button{font-family:inherit;cursor:pointer;border:none}
 #sprog .bar{height:26px;background:#333;border-radius:13px;margin-top:8px;overflow:hidden}
 #sprog .bar div{height:100%;width:0;background:#ffd54a;transition:width .3s}
 #sguide{position:absolute;left:0;right:0;top:200px;text-align:center;font-size:30px;text-shadow:2px 2px 0 #000}
+/* 보완판 */
+#memo,#clue{z-index:70;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}
+#memo.hide,#clue.hide{display:none}
+#memoc{width:1200px;max-height:820px;overflow:auto;background:#fffbe8;color:#222;border-radius:26px;padding:26px 36px;border:6px solid #c9a227}
+#memoc h3{margin:0 0 12px;font-size:36px}
+.mm{font-size:25px;line-height:1.45;padding:8px 14px;margin:6px 0;border-radius:12px;background:#fff;border-left:0;box-shadow:0 2px 0 #e0d6a8}
+.mm b{display:inline-block;background:#14201a;color:#c8ff7a;border-radius:8px;padding:0 10px;margin-right:8px;font-size:21px}
+.mm.num{background:#fff3c4}.mm.key{background:#e3f3d6}.mm .ans{color:#d0161b;font-weight:900}
+#cluec{width:980px;background:#f6f1e3;color:#222;border-radius:26px;padding:24px 34px;text-align:center;border:6px solid #8a6}
+#clueimg img{width:100%;max-height:420px;object-fit:cover;border-radius:16px}#clueimg .ce{font-size:180px;line-height:1.1}
+#cluec h3{font-size:34px;margin:12px 0 6px}#cluec p{font-size:29px;line-height:1.5;margin:0 0 16px}
+.srchtop{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.8);border:3px solid #ffd54a;border-radius:16px;padding:10px 22px;font-size:26px;white-space:nowrap}
+.clue{position:absolute;width:140px;height:140px;border-radius:50%;z-index:2;display:flex;align-items:center;justify-content:center;font-size:70px;opacity:0;transition:opacity .4s}
+.clue.lit{opacity:1;z-index:4;box-shadow:0 0 30px 12px rgba(255,220,80,.7);background:rgba(255,230,120,.25);animation:pulse 1.2s infinite}
+.clue.got{opacity:.35;animation:none;box-shadow:none}
+.toast{position:absolute;right:30px;top:110px;z-index:80;background:#fffbe8;color:#222;border:4px solid #c9a227;border-radius:16px;padding:10px 20px;font-size:26px;font-weight:800;transition:opacity .5s,transform .5s}
+.toast.out{opacity:0;transform:translateY(-20px)}
+.bosshp{position:absolute;left:50%;top:110px;transform:translateX(-50%);width:640px;background:rgba(0,0,0,.8);border:3px solid #f55;border-radius:16px;padding:10px 18px;font-size:28px;text-align:center;z-index:5}
+.bosshp .hb{height:26px;background:#333;border-radius:13px;overflow:hidden;margin-top:6px}.bosshp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f33,#f93);transition:width .6s}
+.spr-p{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#dfffb0,#5ee08a);animation:sprayp .9s ease-out forwards;z-index:6}
+@keyframes sprayp{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.morph{animation:morph .5s infinite}@keyframes morph{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.04)}}
 /* 학습지 알림 */
 #ws{z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
 #wsc{width:1100px;background:#fffbe8;color:#222;border-radius:26px;padding:34px 44px;border:8px solid #e0a800;text-align:center}
@@ -241,7 +263,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 <div id="hud" class="layer hide">
   <div id="gauge"><div class="l"><span>🧟 감염 게이지</span><span id="gnum">0%</span></div><div id="gbar"><div id="gfill"></div></div></div>
   <div id="loc"></div>
-  <div id="hbtns"><button class="hb" id="bphone">📱 문자</button><button class="hb" id="bbag">🎒 가방</button><button class="hb" id="bsnd">🔊</button></div>
+  <div id="hbtns"><button class="hb" id="bphone">📱 문자</button><button class="hb" id="bbag">🎒 가방</button><button class="hb" id="bmemo">📒 메모</button><button class="hb" id="bsnd">🔊</button></div>
   <div id="green"></div>
 </div>
 
@@ -254,7 +276,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 
 <div id="door" class="layer hide"><div id="doorc">
   <h3>🔒 과학 준비실 문 (안쪽에서 막혀 있다)</h3>
-  <p>문에 가람쌤 글씨가 붙어 있다. 「비밀번호 = 생존 일지 <b>재료 번호</b>를 교실 → 급식실 → 체육관 → 방송실 → 보건실 순서로」</p>
+  <p>문에 가람쌤 글씨가 붙어 있다. 「비밀번호 = <b>재료 번호</b>를 교실 → 급식실 → 체육관 → 방송실 → 보건실 순서로」 (🎒 가방·📒 메모장에서 확인!)</p>
   <div id="dcode"></div><div id="dmsg"></div>
   <div id="dkeys"></div>
 </div></div>
@@ -268,10 +290,12 @@ button{font-family:inherit;cursor:pointer;border:none}
 <div id="bag" class="layer hide"><div id="bagc">
   <h3>🎒 가방 · 치료제 재료 (기록 다시 보기)</h3>
   <div class="items" id="items"></div>
-  <div class="note">재료 아래 노란 숫자 = <b>재료 번호</b>. 생존 일지의 같은 칸에 적혀 있는지 확인해요.</div>
+  <div class="note">재료 아래 노란 숫자 = <b>재료 번호</b>. 📒 메모장에도 저장돼 있어요.</div>
   <div style="text-align:center;margin-top:16px"><button class="btn" id="bagok">닫기</button></div>
 </div></div>
 
+<div id="memo" class="layer hide"><div id="memoc"><h3>📒 메모장 · 지금까지 알아낸 것</h3><div id="memolist"></div><div style="text-align:center;margin-top:14px"><button class="btn" id="memook">닫기</button></div></div></div>
+<div id="clue" class="layer hide"><div id="cluec"><div id="clueimg"></div><h3 id="cluet"></h3><p id="cluem"></p><button class="btn" id="clueok">확인</button></div></div>
 <div id="ws" class="layer hide"><div id="wsc"><h3 id="wsh">📒 생존 일지에 적자!</h3><div id="wst"></div><button id="wsok" class="btn">적었어요</button></div></div>
 
 <div id="howto" class="layer hide"><div id="hc">
@@ -281,9 +305,10 @@ button{font-family:inherit;cursor:pointer;border:none}
     <li><b>학교 지도</b>에서 가고 싶은 곳을 골라요. 순서는 마음대로!</li>
     <li><b>복도</b>에서는 좀비가 <b>뒤돌아 있을 때만</b> 한 걸음씩 움직여요.</li>
     <li>좀비가 된 <b>반 친구</b>를 누르면 문제를 내요. 다 맞히면 친구가 사람으로 돌아오고 <b>치료제 재료</b>를 줘요.</li>
-    <li>"<b>생존 일지에 적자</b>" 창이 뜨면 학습지(생존 일지)의 그 칸에 꼭 적어요.</li>
+    <li>방은 깜깜해요. <b>🔦 손전등</b>으로 비춰 <b>단서</b>를 찾아요. 단서와 답은 <b>📒 메모장</b>에 저절로 저장돼요.</li>
+    <li><b>방송실·보건실</b>은 잠겨 있어요. <b>교무실·도서관</b>에서 열쇠를 찾아요!</li>
     <li>틀리면 <b>5초</b> 기다려야 하고, 감염 게이지가 조금 올라요. 힌트를 꼭 읽어요!</li>
-    <li>재료 5개를 모아 <b>과학 준비실</b>로 가서 가람쌤을 구해요!</li>
+    <li>재료 5개를 모아 <b>과학 준비실</b>로! 문 앞의 <b>반장 좀비</b>를 이겨야 가람쌤을 구해요!</li>
   </ol>
   <div style="text-align:center"><button id="hok" class="btn" disabled>읽는 중…</button></div>
 </div></div>
@@ -364,17 +389,17 @@ const sfx={
 function speak(t,pitch=.4,rate=.65){if(!SND||T0||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,''));u.lang='ko-KR';u.rate=rate;u.pitch=pitch;speechSynthesis.speak(u)}catch(e){}}
 
 /* ===== 상태 ===== */
-const S={done:{},items:[],gauge:0,bitten:false,clearedCount:0,ended:false,ticker:null,busy:false};
+const S={done:{},keys:{},seen:{},items:[],gauge:0,bitten:false,clearedCount:0,ended:false,ticker:null,busy:false};
 const ZONES={
- classroom:{name:'우리 교실',bg:'classroom.webp',unit:'자극과 반응',friend:'민준',fz:'z_boy',fh:'h_boy',fx:1080,fy:840,fh2:560,flip:false,
+ classroom:{id:'minjun',name:'우리 교실',bg:'classroom.webp',unit:'자극과 반응',friend:'민준',fz:'z_boy',fh:'h_boy',fx:1080,fy:840,fh2:560,flip:false,
    item:{e:'💧',img:'i_tear.webp',n:'눈물 한 방울',num:4},slot:2,lslot:1},
- cafeteria:{name:'급식실',bg:'cafeteria.webp',unit:'화학 반응',friend:'서연',fz:'z_girl',fh:'h_girl',fx:1150,fy:860,fh2:560,flip:true,
+ cafeteria:{id:'seoyeon',name:'급식실',bg:'cafeteria.webp',unit:'화학 반응',friend:'서연',fz:'z_girl',fh:'h_girl',fx:1150,fy:860,fh2:560,flip:true,
    item:{e:'🍞',img:'i_bread.webp',n:'구운 빵 조각',num:7},slot:4,lslot:3},
- gym:{name:'체육관',bg:'gym.webp',unit:'운동과 에너지',friend:'지호',fz:'z_boy',fh:'h_boy',fx:1200,fy:860,fh2:560,flip:true,
+ gym:{id:'jiho',name:'체육관',bg:'gym.webp',unit:'운동과 에너지',friend:'지호',fz:'z_boy',fh:'h_boy',fx:1200,fy:860,fh2:560,flip:true,
    item:{e:'💦',img:'i_sweat.webp',n:'땀 한 방울',num:5},slot:6,lslot:5},
- broadcast:{name:'방송실',bg:'broadcast.webp',unit:'날씨와 바다',friend:'하은',fz:'z_girl',fh:'h_girl',fx:330,fy:880,fh2:580,flip:false,
+ broadcast:{id:'haeun',name:'방송실',bg:'broadcast.webp',unit:'날씨와 바다',friend:'하은',fz:'z_girl',fh:'h_girl',fx:330,fy:880,fh2:580,flip:false,
    item:{e:'🌊',img:'i_sea.webp',n:'짠 바닷물',num:2},slot:8,lslot:7},
- nurse:{name:'보건실',bg:'nurse.webp',unit:'생식과 유전',friend:'도윤',fz:'z_boy',fh:'h_boy',fx:560,fy:880,fh2:560,flip:false,
+ nurse:{id:'doyun',name:'보건실',bg:'nurse.webp',unit:'생식과 유전',friend:'도윤',fz:'z_boy',fh:'h_boy',fx:560,fy:880,fh2:560,flip:false,
    item:{e:'🧫',img:'i_cell.webp',n:'세포 배양액',num:8},slot:10,lslot:9},
 };
 const ORDER=['classroom','cafeteria','gym','broadcast','nurse'];
@@ -520,7 +545,95 @@ async function wsNext(){
   show('#ws');$('#wsh').innerHTML=`📒 생존 일지 <b>[${w.zone}]</b> ${N[n]}번 칸에 적자!`;
   $('#wst').innerHTML=w.num!=null?`<b>${w.zone}</b> 재료 번호<span class="bignum">${w.num}</span>${N[n]}번 칸에 숫자 <span class="ans">${w.num}</span> 을(를) 적어요.`:`${N[n]}번 칸에 이렇게 적어요.\n\n${w.txt}`;
   await lockBtn($('#wsok'),WS_SEC,'적었어요','적는 중');await waitClick($('#wsok'));hide('#ws');cb&&cb();wsNext()}
-function wsAsync(n){return new Promise(r=>wsShow(n,r))}
+function wsAsync(n){window.__wsLog=(window.__wsLog||[]).concat(n);const w=WS[n];memo(w.zone,w.num!=null?`재료 번호 <span class="ans">${w.num}</span>`:w.txt,w.num!=null?'num':'ans');return Promise.resolve()}
+/* ===== 보완판: 그림 있는지 확인 (없으면 임시 그림) ===== */
+const IMGOK=new Set();
+['f_minjun','fz_minjun','f_seoyeon','fz_seoyeon','f_jiho','fz_jiho','f_haeun','fz_haeun','f_doyun','fz_doyun','boss_z','boss_h','office','library','k_key','k_card',
+ 'c_class1','c_class2','c_cafe1','c_cafe2','c_gym1','c_gym2','c_broad1','c_broad2','c_nurse1','c_nurse2'].forEach(n=>{const i=new Image();i.onload=()=>IMGOK.add(n);i.src=n+'.webp'});
+const pick=(n,fb)=>IMGOK.has(n)?n+'.webp':fb;
+
+/* ===== 메모장 (학습지 대신) ===== */
+let MEMO=[];
+function memo(zone,txt,kind){if(MEMO.some(m=>m.txt===txt))return;MEMO.push({zone,txt,kind:kind||'ans'});toast('📒 메모장에 저장! · '+zone)}
+function toast(t){const d=el('div','toast',t);$('#stage').appendChild(d);setTimeout(()=>d.classList.add('out'),T0?10:1800);setTimeout(()=>d.remove(),T0?20:2400)}
+function showMemo(){const b=$('#memolist');b.innerHTML='';
+  if(!MEMO.length)b.innerHTML='<p style="color:#678">아직 저장된 메모가 없어요.</p>';
+  MEMO.forEach(m=>{const d=el('div','mm '+m.kind,`<b>${m.zone}</b> ${m.txt}`);b.appendChild(d)});show('#memo')}
+
+/* ===== 손전등으로 단서 찾기 ===== */
+const CLUES={
+ classroom:[{x:420,y:620,c:'c_class1',e:'🪞',t:'깨진 거울과 과학 공책',m:'공책: 눈·귀·코·혀·피부 = <b>감각기관</b>. 주변의 <b>자극</b>을 받아들인다!'},
+            {x:1260,y:760,c:'c_class2',e:'📏',t:'바닥에 떨어진 자와 쪽지',m:'쪽지: "떨어지는 자 잡기 실험 — 눈으로 보고 → <b>신경</b> → <b>뇌</b> → 손이 움직인다. 반응에는 시간이 걸린다!"'}],
+ cafeteria:[{x:330,y:560,c:'c_cafe1',e:'🫧',t:'거품이 넘치는 냄비',m:'냄비 옆 쪽지: "거품(새 기체)이 생겼다 = 새로운 물질이 생기는 <b>화학 변화</b>!"'},
+            {x:1180,y:700,c:'c_cafe2',e:'🥄',t:'녹슨 국자',m:'국자가 빨갛게 녹슬었다. 철이 녹스는 것도 새로운 물질이 생기는 <b>화학 변화</b>!'}],
+ gym:[{x:380,y:760,c:'c_gym1',e:'🏀',t:'굴러간 공과 줄자',m:'줄자: 공이 <b>10 m</b> 굴러갔다.'},
+      {x:1300,y:620,c:'c_gym2',e:'⏱️',t:'벤치 위 초시계',m:'초시계: <b>2초</b>. 속력 = 이동 거리 ÷ 걸린 <b>시간</b> → 10 ÷ 2 = 5 m/s!'}],
+ broadcast:[{x:1180,y:330,c:'c_broad1',e:'🗺️',t:'벽에 붙은 일기도',m:'일기도: H(<b>고기압</b>) → L(저기압) 쪽으로 화살표. 바람은 기압이 <b>높은</b> 곳에서 낮은 곳으로!'},
+            {x:560,y:700,c:'c_broad2',e:'🐠',t:'책상 위 바닷물 수조',m:'수조 메모: 지구의 물은 대부분 <b>바닷물</b>! 그래서 짜다.'}],
+ nurse:[{x:1250,y:560,c:'c_nurse1',e:'🔬',t:'책상 위 현미경',m:'현미경 메모: 세포는 <b>나뉘어서</b>(세포 분열) 수가 늘어난다. 1 → 2 → 4 → 8!'},
+        {x:380,y:520,c:'c_nurse2',e:'🖼️',t:'가족사진 액자',m:'사진 속 가족 모두 쌍꺼풀! 부모의 <b>형질</b>이 자녀에게 전해지는 것 = <b>유전</b>.'}],
+ office:[{x:560,y:470,c:'office',e:'🖥️',t:'모니터에 붙은 포스트잇',m:'가람쌤 메모: "방송실 열쇠는 열쇠함에. 열쇠함 비밀번호 = <b>민준이 재료 번호 + 서연이 재료 번호</b>"'},
+         {x:1250,y:700,c:'office',e:'🍫',t:'가람쌤 책상 서랍',m:'서랍 안에 초코파이 하나와 쪽지: "배고프면 먹어도 돼. 단, 하나만! 😆"',joke:1}],
+ library:[{x:1380,y:450,c:'library',e:'📋',t:'책장 안내판 쪽지',m:'가람쌤 글씨: "보건실 카드키는 <b>지호가 준 재료 번호</b>와 같은 번호 책장에 꽂아 둠."'},
+          {x:520,y:760,c:'library',e:'📚',t:'쓰러진 책 더미',m:'맨 위 책 제목: 『좀비가 되지 않는 법』… 펼쳐 보니 한 줄뿐: "손을 잘 씻자."',joke:1}],
+};
+function searchRoom(k,title){return new Promise(res=>{
+  const spots=CLUES[k];let found=0;
+  const L=el('div','layer');L.id='srch';L.style.zIndex=19;$('#stage').appendChild(L);
+  const dark=el('div','layer');dark.style.cssText='background:radial-gradient(circle 220px at var(--x,800px) var(--y,450px),rgba(0,0,0,0) 0,rgba(0,0,0,0) 140px,rgba(0,0,0,.95) 230px);pointer-events:none;z-index:3';L.appendChild(dark);
+  const top=el('div','srchtop',`🔦 ${title} — 손가락으로 화면을 문질러 비춰 보자! 빛나는 곳을 누르면 단서! <b id="sfound">0 / ${spots.length}</b>`);L.appendChild(top);
+  const ds=spots.map((s,i)=>{const d=el('div','clue',`<span>${s.e}</span>`);d.style.left=(s.x-70)+'px';d.style.top=(s.y-70)+'px';L.appendChild(d);
+    d.onclick=async e=>{e.stopPropagation();if(d.dataset.f||!d.classList.contains('lit'))return;d.dataset.f=1;d.classList.add('got');sfx.ok();await clueCard(k,s);found++;$('#sfound').textContent=`${found} / ${spots.length}`;
+      if(found>=spots.length){L.remove();res()}};return d});
+  const mv=e=>{const r=$('#stage').getBoundingClientRect(),sc=r.width/1600;const x=(e.clientX-r.left)/sc,y=(e.clientY-r.top)/sc;dark.style.setProperty('--x',x+'px');dark.style.setProperty('--y',y+'px');
+    ds.forEach((d,i)=>{const s=spots[i];if(Math.hypot(s.x-x,s.y-y)<170)d.classList.add('lit')})};
+  L.onpointermove=mv;L.onpointerdown=mv;
+  window.__search={solve:()=>{const d=ds.find(d=>!d.dataset.f);if(d){d.classList.add('lit');d.click()}}};
+})}
+async function clueCard(k,s){const c=$('#cluec');const src=pick(s.c,'');
+  $('#clueimg').innerHTML=src?`<img src="${src}">`:`<div class="ce">${s.e}</div>`;$('#cluet').textContent='🔍 '+s.t;$('#cluem').innerHTML=s.m;show('#clue');
+  if(!s.joke)memo(ZONES[k]?ZONES[k].name:(k==='office'?'교무실':'도서관'),s.m,'clue');
+  await lockBtn($('#clueok'),READ,'확인');await waitClick($('#clueok'));hide('#clue')}
+
+/* ===== 교무실 · 도서관 (열쇠 찾기) ===== */
+const EXTRA={office:{name:'교무실',bg:'office',fb:'hall2.webp',need:['classroom','cafeteria'],key:'key',kname:'🗝️ 방송실 열쇠',kimg:'k_key',opens:'방송실',
+   q:{type:'num',who:'열쇠함',tag:'🔒 교무실 열쇠함',sit:'벽의 열쇠함에 숫자 자물쇠가 달려 있다.\n포스트잇: 「비밀번호 = 민준이 재료 번호 + 서연이 재료 번호」\n(📒 메모장이나 🎒 가방에서 재료 번호를 찾아봐!)',tx:'열쇠함 비밀번호는?',ans:[11],unit:'',hint:'🎒 가방: 교실 재료 번호와 급식실 재료 번호를 더해.',big:'4 + 7 = 11'}},
+ library:{name:'도서관',bg:'library',fb:'hall.webp',need:['gym'],key:'card',kname:'💳 보건실 카드키',kimg:'k_card',opens:'보건실',
+   q:{type:'choice',who:'책장',tag:'📚 도서관 책장',sit:'책장이 여러 개 있다. 안내판 쪽지: 「보건실 카드키는 <b>지호가 준 재료 번호</b>와 같은 번호 책장에!」\n(📒 메모장이나 🎒 가방에서 체육관 재료 번호를 찾아봐!)',tx:'몇 번 책장을 뒤져 볼까?',opts:['2번 책장','4번 책장','5번 책장','7번 책장','8번 책장'],ans:'5번 책장',hint:'🎒 가방에서 체육관(지호) 재료 번호를 확인해.',big:'땀 한 방울의 번호 = 5'}}};
+async function playExtra(k){const x=EXTRA[k];setScene(pick(x.bg,x.fb),'📍 '+x.name);show('#hud');hide('#map');
+  if(!S.seen[k]){S.seen[k]=1;await say('',k==='office'?'교무실이다. 선생님들은 아무도 없다… 서류가 바닥에 흩어져 있다. 어두워서 잘 안 보인다.':'도서관이다. 책이 바닥에 쏟아져 있고 달빛만 비친다. 어디에 뭐가 있을까?',{btn:'손전등 켜기'});
+    await searchRoom(k,x.name);saveGame()}
+  if(!x.need.every(z=>S.done[z])){const who=x.need.map(z=>ZONES[z].friend).join('·');
+    await say('',`비밀번호를 풀려면 <b>${who}</b>의 재료 번호가 필요하다. 아직 모른다…\n먼저 ${x.need.map(z=>ZONES[z].name).join('·')}에 가서 친구를 구하자!`,{btn:'지도 보기'});openMap();return}
+  await ask(x.q);sfx.heal();S.keys[x.key]=1;S.done[k]=true;
+  await say('',`<img src="${pick(x.kimg,'')}" style="height:150px;vertical-align:middle;margin-right:12px;${IMGOK.has(x.kimg)?'':'display:none'}"><b>${x.kname}</b>을(를) 찾았다! 이제 <b>${x.opens}</b>에 들어갈 수 있다.`,{btn:'챙긴다'});
+  memo(x.name,`${x.kname} 획득 → ${x.opens} 문이 열린다`,'key');saveGame();openMap()}
+
+/* ===== 반장 좀비 보스전 ===== */
+const BOSSQ=[
+ {type:'choice',tag:'자극과 반응',sit:'반장 좀비: "크아아… 뜨거운 급식 냄비를 만졌는데…"',tx:'뜨거움을 받아들이는 감각기관은?',opts:['피부','귀','코','혀'],ans:'피부',hint:'📒 메모장: 눈·귀·코·혀·피부 = 감각기관. 뜨거움은 몸 겉에서 느껴.',big:'몸을 감싸는 것! 피부'},
+ {type:'choice',tag:'화학 반응',sit:'반장 좀비: "크르르… 새 물질이… 생기는 건…?"',tx:'새로운 물질이 생기는 화학 변화는?',opts:['철이 녹슨다','얼음이 녹는다','종이를 자른다','물이 끓는다'],ans:'철이 녹슨다',hint:'📒 급식실 단서: 녹슨 국자!',big:'빨갛게 녹스는 것! 철이 녹슨다'},
+ {type:'choice',tag:'운동과 에너지',sit:'반장 좀비: "나는… 20 m를… 4초 만에 왔다…"',tx:'반장 좀비의 속력은? (속력 = 이동 거리 ÷ 걸린 시간)',opts:['5 m/s','80 m/s','16 m/s','24 m/s'],ans:'5 m/s',hint:'20을 4로 나눠 봐.',big:'20 ÷ 4 = 5 m/s'},
+ {type:'choice',tag:'날씨와 바다',sit:'반장 좀비: "바람아… 불어라… 어느 쪽으로…?"',tx:'바람은 어디에서 어디로 불까?',opts:['기압이 높은 곳 → 낮은 곳','기압이 낮은 곳 → 높은 곳','바다 → 하늘','땅속 → 땅 위'],ans:'기압이 높은 곳 → 낮은 곳',hint:'📒 방송실 단서: 일기도 H → L',big:'높은 곳 → 낮은 곳'},
+ {type:'choice',tag:'생식과 유전',sit:'반장 좀비: "우리 엄마도… 나도… 쌍꺼풀…"',tx:'부모의 특징이 자녀에게 전해지는 것은?',opts:['유전','소화','증발','호흡'],ans:'유전',hint:'📒 보건실 단서: 가족사진',big:'부모를 닮는 것! 유전'}];
+async function bossFight(){setScene('lab.webp','📍 과학 준비실 앞');show('#hud');
+  const bz=spr(pick('boss_z','z_pe.webp'),800,920,IMGOK.has('boss_z')?860:820,'sway zgreen');bz.style.zIndex=2;
+  sfx.growl();shake();speak('크아아아! 여긴 못 지나간다!',.3,.6);
+  const hp=el('div','bosshp',`<b>👑 반장 좀비</b><div class="hb"><i id="bhp"></i></div>`);$('#sprites').appendChild(hp);
+  await say('','준비실 문 앞을 거대한 그림자가 막아섰다! 팔에 빨간 완장… 우리 반 <b>반장</b>이다!\n"크아아! 여긴… 못 지나간다…!"',{btn:'치료제 스프레이 꺼내기'});
+  await say('','가람쌤 문자: "반장도 문제를 맞힐 때마다 정신이 돌아와! 지금까지 배운 5가지를 떠올려! 📒 메모장을 봐도 돼!"',{btn:'싸운다!'});
+  for(let i=0;i<BOSSQ.length;i++){await ask(BOSSQ[i],`👑 반장 좀비 (체력 ${BOSSQ.length-i}/${BOSSQ.length})`,pick('boss_z','z_pe.webp'));
+    spray();shake();$('#bhp').style.width=((BOSSQ.length-i-1)/BOSSQ.length*100)+'%';const f=1-(i+1)/BOSSQ.length;bz.style.filter=`sepia(${.4*f}) hue-rotate(${50*f}deg) saturate(${1+.6*f})`;await sleep(T0?0:700)}
+  hp.remove();await transform(bz,pick('boss_h','h_boy.webp'));
+  speak('으… 미안! 나 반장인데…',1.1,1);
+  await say('반장','으… 머리야. 미안! 친구들 깨우러 다니다가 물렸어…\n가람쌤은 준비실 안에 계셔. 문 비밀번호는 너희가 모은 <b>재료 번호</b>야!',{btn:'고마워!'});
+  memo('과학 준비실 앞','반장 구출! 문 비밀번호 = 재료 번호를 교실→급식실→체육관→방송실→보건실 순서로','key')}
+function spray(){sfx.heal();for(let i=0;i<26;i++){const p=el('div','spr-p');p.style.left=(760+Math.random()*80)+'px';p.style.top=(820+Math.random()*40)+'px';
+  p.style.setProperty('--dx',(Math.random()*500-250)+'px');p.style.setProperty('--dy',(-300-Math.random()*400)+'px');$('#sprites').appendChild(p);setTimeout(()=>p.remove(),900)}}
+async function transform(img,src){sfx.heal();const fl=el('div','layer');fl.style.cssText='z-index:40;background:radial-gradient(circle at 50% 55%,rgba(190,255,150,.95),rgba(90,220,60,.6) 40%,rgba(0,0,0,0) 75%);opacity:0;transition:opacity .35s;pointer-events:none';$('#stage').appendChild(fl);
+  img.classList.add('morph');await sleep(T0?0:500);fl.style.opacity=1;await sleep(T0?0:420);img.classList.remove('zgreen','sway','morph');img.style.filter='';img.src=src;img.classList.add('sparkle');
+  const t=el('div','bigtxt','✨ 사람으로 돌아왔다! ✨');t.style.top='80px';t.style.zIndex=41;$('#stage').appendChild(t);fl.style.opacity=0;await sleep(T0?0:1300);t.remove();fl.remove()}
+
 
 /* ===== 감염 게이지 ===== */
 function gset(v){S.gauge=Math.max(0,Math.min(100,v));$('#gfill').style.width=S.gauge+'%';$('#gnum').textContent=Math.round(S.gauge)+'%';
@@ -534,7 +647,7 @@ function startTicker(){if(S.ticker)return;S.ticker=setInterval(()=>{if(!S.ended&
 /* ===== 문제 풀기 ===== */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function ask(q,who,img){return new Promise(async done=>{
-  show('#q');$('#qname').textContent=q.who||who;$('#qimg').src=q.img||img;$('#qtag').textContent=q.tag||('3학년 맛보기 · '+(q.zunit||''));
+  show('#q');$('#qname').textContent=q.who||who;$('#qimg').src=q.img||img||'';$('#qimg').style.visibility=(q.img||img)?'':'hidden';$('#qtag').textContent=q.tag||('3학년 맛보기 · '+(q.zunit||''));
   $('#qsit').innerHTML=q.sit;$('#qtx').textContent=q.tx;$('#qfb').innerHTML='';$('#qwait').textContent='';
   const body=$('#qbody');body.innerHTML='';let wrongs=0,locked=true;
   const unlockAfter=async()=>{locked=true;await sleep(0);setTimeout(()=>{locked=false;refresh()},READ*1000)};
@@ -598,20 +711,22 @@ async function popScare(src,txt,{from='bottom',x=800,h=900,voice,flip}={}){
 /* ===== 구역 플레이 ===== */
 async function playZone(k){
   const z=ZONES[k];setScene(z.bg,'📍 '+z.name);show('#hud');hide('#map');
-  let fr=spr(z.fz+'.webp',z.fx,z.fy,z.fh2,'sway zgreen',z.flip);fr.id='friend';
+  let fr=spr(pick('fz_'+z.id,z.fz+'.webp'),z.fx,z.fy,z.fh2,'sway zgreen',z.flip);fr.id='friend';
   await sleep(500);
   await SCARE[k]();
   if(BEFORE[k]){await BEFORE[k]();fr=$('#friend')}
+  await say('',`${z.name}… 불이 다 꺼져서 깜깜하다. 문제를 풀려면 단서가 필요할 것 같다.`,{btn:'🔦 손전등 켜기'});
+  await searchRoom(k,z.name);
   await say('',`${z.name}이다. 저기… <b>${z.friend}</b>이(가) 좀비가 되어 흐느적거리고 있다!\n문제를 맞히면 정신이 돌아올지도 몰라. ${z.friend}을(를) 눌러 보자.`,{nows:true,btn:'알겠어'});
   const mind=el('div','mind');const qs=Q[k];qs.forEach(()=>mind.appendChild(el('i')));
   mind.style.left=z.fx+'px';mind.style.top=(z.fy-z.fh2-50)+'px';$('#sprites').appendChild(mind);
   await new Promise(res=>{hot(z.fx,z.fy-z.fh2*0.55,110,`🧟 ${z.friend}`,async h=>{h.remove();res()})});
   for(let i=0;i<qs.length;i++){
-    const q=Object.assign({zunit:z.unit},qs[i]);await ask(q,`좀비 ${z.friend} (정신 ${i}/${qs.length})`,z.fz+'.webp');
+    const q=Object.assign({zunit:z.unit},qs[i]);await ask(q,`좀비 ${z.friend} (정신 ${i}/${qs.length})`,pick('fz_'+z.id,z.fz+'.webp'));
     mind.children[i].classList.add('on');fr.style.filter=`sepia(${.4*(1-(i+1)/qs.length)}) hue-rotate(${50*(1-(i+1)/qs.length)}deg) saturate(${1+.6*(1-(i+1)/qs.length)})`;
   }
   // 사람으로 돌아옴
-  sfx.heal();fr.classList.remove('zgreen','sway');fr.src=z.fh+'.webp';fr.classList.add('sparkle');fr.style.filter='';mind.remove();
+  mind.remove();await transform(fr,pick('f_'+z.id,z.fh+'.webp'));
   await sleep(600);
   speak('어? 나 뭐 하고 있었지? 고마워!',1.1,1);
   await say(z.friend,`어…? 나 뭐 하고 있었지? 고마워!! 정신이 확 들어!\n이거 가람쌤이 치료제 재료라고 맡긴 거야. 받아!
@@ -770,7 +885,7 @@ const BEFORE={
  gym:async()=>{await say('','앗, 농구부 좀비가 다시 돌아온다! 체육관 구석 사물함에 숨자!',{nows:true,btn:'숨는다!'});await mgLocker();setScene(ZONES.gym.bg,'📍 체육관');rebuildFriend('gym')},
  broadcast:async()=>{await say('','방송실 벽에 우리 반 단체 사진이 붙어 있다. 그런데… 사진 속 몇 명의 얼굴빛이 이상하다?!',{nows:true,btn:'자세히 본다'});await mgPhoto();setScene(ZONES.broadcast.bg,'📍 방송실');rebuildFriend('broadcast')},
 };
-function rebuildFriend(k){const z=ZONES[k];const fr=spr(z.fz+'.webp',z.fx,z.fy,z.fh2,'sway zgreen',z.flip);fr.id='friend'}
+function rebuildFriend(k){const z=ZONES[k];const fr=spr(pick('fz_'+z.id,z.fz+'.webp'),z.fx,z.fy,z.fh2,'sway zgreen',z.flip);fr.id='friend'}
 
 /* 구역별 깜짝 포인트 */
 const SCARE={
@@ -801,14 +916,14 @@ async function bite(){
   S.busy=false}
 
 /* ===== 지도 ===== */
-const MAPZ={classroom:[60,40,380,240],broadcast:[510,40,380,240],nurse:[960,40,380,240],cafeteria:[60,420,380,240],gym:[510,420,380,240],lab:[960,420,380,240]};
+const MAPZ={classroom:[30,40,315,240],broadcast:[375,40,315,240],nurse:[720,40,315,240],office:[1065,40,315,240],cafeteria:[30,420,315,240],gym:[375,420,315,240],library:[720,420,315,240],lab:[1065,420,315,240]};
 function openMap(){
   setScene('','');$('#sbg').removeAttribute('src');show('#map');show('#hud');$('#loc').textContent='🗺️ 학교 지도 (3층)';
   const svg=$('#mapsvg');let h=`<rect x="0" y="300" width="1400" height="100" fill="#2a2f2a" stroke="#555" stroke-width="3"/><text x="700" y="362" fill="#8a8" font-size="30" text-anchor="middle" font-weight="800">복 도 (좀비 출몰!)</text>`;
   for(const [k,[x,y,w,hh]] of Object.entries(MAPZ)){
-    const isLab=k==='lab';const done=S.done[k];const lock=isLab&&S.items.length<5;
-    const cls=done?'done':lock?'lock':'todo';const name=isLab?'🧪 과학 준비실':ZONES[k].name;
-    const st=isLab?(lock?`🔒 재료 ${S.items.length}/5`:'🔓 가람쌤이 기다려!'):(done?`✅ ${ZONES[k].friend} 구출 · ${ZONES[k].item.e} ${ZONES[k].item.num}`:`🧟 ${ZONES[k].unit}`);
+    const isLab=k==='lab',ex=EXTRA[k];const done=S.done[k];const need=k==='broadcast'?'key':k==='nurse'?'card':null;const lock=(isLab&&S.items.length<5)||(need&&!S.keys[need]);
+    const cls=done?'done':lock?'lock':'todo';const name=isLab?'🧪 과학 준비실':ex?(k==='office'?'🗂️ 교무실':'📚 도서관'):ZONES[k].name;
+    const st=isLab?(lock?`🔒 재료 ${S.items.length}/5`:'🔓 가람쌤이 기다려!'):ex?(done?'✅ 열쇠 찾음':'🔍 무언가 숨겨져 있다'):need&&!S.keys[need]?(need==='key'?'🔒 열쇠가 필요해':'🔒 카드키가 필요해'):(done?`✅ ${ZONES[k].friend} 구출 · ${ZONES[k].item.e} ${ZONES[k].item.num}`:`🧟 ${ZONES[k].unit}`);
     h+=`<g class="zone ${cls}" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="18"/><text x="${x+w/2}" y="${y+hh/2-10}">${name}</text><text class="st" x="${x+w/2}" y="${y+hh/2+40}">${st}</text></g>`;
   }
   svg.innerHTML=h;
@@ -821,7 +936,11 @@ function openMap(){
 async function mapClick(k){
   if(S.busy)return;
   if(k==='lab'){if(S.items.length<5){await say('',`🔒 준비실 문이 안쪽에서 막혀 있다. 재료가 아직 ${S.items.length}/5개뿐이다.`,{nows:true});return}
-    S.busy=true;clearInterval(S.mapz);hide('#map');await say('','과학 준비실 쪽 계단으로 가는데… 뒤에서 수많은 발소리가 우르르 들려온다…',{btn:'뒤돌아본다'});await horde('far');await mgRunner();S.busy=false;await doorCode();return}
+    S.busy=true;clearInterval(S.mapz);hide('#map');await say('','과학 준비실 쪽 계단으로 가는데… 뒤에서 수많은 발소리가 우르르 들려온다…',{btn:'뒤돌아본다'});await horde('far');await mgRunner();await bossFight();S.busy=false;await doorCode();return}
+  if(EXTRA[k]){if(S.done[k]){await say('','여기서는 이미 열쇠를 찾았다.',{});return}
+    S.busy=true;clearInterval(S.mapz);hide('#map');await sneak(EXTRA[k].name);S.busy=false;playExtra(k);return}
+  if(k==='broadcast'&&!S.keys.key){await say('','🔒 방송실 문이 잠겨 있다. 문에 쪽지: "열쇠는 <b>교무실</b>에 – 가람"',{});return}
+  if(k==='nurse'&&!S.keys.card){await say('','🔒 보건실 문은 카드키로만 열린다. 문에 쪽지: "카드키는 <b>도서관</b>에 – 가람"',{});return}
   if(S.done[k]){showBag(k);return}
   S.busy=true;clearInterval(S.mapz);hide('#map');await sneak(ZONES[k].name);S.busy=false;playZone(k)}
 
@@ -853,7 +972,7 @@ function showBag(focus){
     if(focus===k)d.style.outline='6px solid #ffd54a';it.appendChild(d)});
   show('#bag')}
 $('#bagok').onclick=()=>hide('#bag');
-$('#bbag').onclick=()=>showBag();
+$('#bbag').onclick=()=>showBag();$('#bmemo').onclick=()=>showMemo();$('#memook').onclick=()=>hide('#memo');
 $('#bphone').onclick=async()=>{if(!PHONE_LOG.length)return;$('#phmsgs').innerHTML='';const box=$('#phmsgs');PHONE_LOG.forEach(m=>{const b=el('div','bub'+(m.page?' page':''));b.innerHTML=(m.page?'<span class="page-h">📸 교무수첩 찢긴 쪽 사진</span>':'')+m.t;box.appendChild(b)});box.scrollTop=box.scrollHeight;show('#phone');$('#phok').disabled=false;$('#phok').textContent='닫기';$('#phok').onclick=()=>hide('#phone')};
 $('#bsnd').onclick=()=>{SND=!SND;$('#bsnd').textContent=SND?'🔊':'🔇'};
 
@@ -867,7 +986,7 @@ function doorCode(){return new Promise(res=>{
   const ok=el('button','','확인');ok.style.background='#5ee08a';ok.onclick=async()=>{if(locked||v.length<5)return;
     if(v===CODE){sfx.heal();$('#dmsg').textContent='철컥! 문이 열린다!';await sleep(900);hide('#door');$('#sbg').style.filter='';res(labRoom())}
     else{sfx.no();gset(S.gauge+5);locked=true;kb.forEach(b=>b.disabled=true);v='';draw();let t=WRONG_SEC;
-      while(t>0){$('#dmsg').textContent=`❌ 틀렸어요. 생존 일지 ②④⑥⑧⑩ 칸 숫자를 순서대로! (🎒 가방에서도 볼 수 있어요)\n⏳ ${t}초 뒤에 다시`;await new Promise(r=>setTimeout(r,1000));t--}
+      while(t>0){$('#dmsg').textContent=`❌ 틀렸어요. 🎒 가방이나 📒 메모장의 재료 번호를 순서대로!\n⏳ ${t}초 뒤에 다시`;await new Promise(r=>setTimeout(r,1000));t--}
       $('#dmsg').textContent='💡 교실 → 급식실 → 체육관 → 방송실 → 보건실 순서';locked=false;kb.forEach(b=>b.disabled=false)}};
   keys.appendChild(ok);kb.push(ok);$('#dmsg').textContent='';
 })}
@@ -910,8 +1029,8 @@ async function ending(){
     let tries=0;const run=()=>{tries++;sfx.no();if(tries>=3){n.textContent='예! 잘 들을게요 🙋';n.className='btn green';n.onclick=()=>{yn.remove();res()};b.innerHTML='"후후, 버튼도 예로 바뀌었네~ 😏"';return}
       n.style.left=(200+Math.random()*900)+'px';n.style.top=(Math.random()*120-60)+'px';b.innerHTML=['"응? 잘 안 보이는데~ 😏"','"한 번만 더 생각해 봐~ 🧟"'][tries-1]};
     n.onclick=run;y.onclick=()=>{yn.remove();res()};yn.append(y,n);e.appendChild(yn)});
-  sfx.heal();b.innerHTML='"가람쌤 구출 성공! 정말 고마워!<br>이제 <u>생존 일지를 들고 앞으로 나와서</u> 검사받자!"';b.style.fontSize='40px';b.style.background='#fff';b.style.left='300px';b.style.whiteSpace='normal';b.style.width='1000px';b.style.textAlign='center';speak('가람쌤 구출 성공! 이제 생존 일지를 들고 앞으로 나와서 검사받자!',1.2,1);
-  const fin=el('div','bigtxt','🎉 탈출 성공! 📒 생존 일지 들고 선생님께 검사받기');fin.style.top='40px';fin.style.fontSize='56px';e.appendChild(fin);window.__END=end[0];
+  sfx.heal();b.innerHTML='"가람쌤 구출 성공! 정말 고마워!<br>이 화면을 들고 <u>선생님께 보여 주자</u>!"';b.style.fontSize='40px';b.style.background='#fff';b.style.left='300px';b.style.whiteSpace='normal';b.style.width='1000px';b.style.textAlign='center';speak('가람쌤 구출 성공! 이제 생존 일지를 들고 앞으로 나와서 검사받자!',1.2,1);
+  const fin=el('div','bigtxt','🎉 탈출 성공! 이 화면을 선생님께 보여 주기');fin.style.top='40px';fin.style.fontSize='56px';e.appendChild(fin);window.__END=end[0];
 }
 
 /* ===== 시작 ===== */
@@ -936,10 +1055,10 @@ async function intro(){
 
 /* ===== 자동 저장 · 이어서 하기 ===== */
 const SAVE_KEY='zg3save';
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({done:S.done,items:S.items,gauge:S.gauge,bitten:S.bitten,clearedCount:S.clearedCount,log:PHONE_LOG,t:Date.now()}))}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({done:S.done,keys:S.keys,seen:S.seen,memo:MEMO,items:S.items,gauge:S.gauge,bitten:S.bitten,clearedCount:S.clearedCount,log:PHONE_LOG,t:Date.now()}))}catch(e){}}
 function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
-function restore(d){S.done=d.done||{};S.items=d.items||[];S.bitten=!!d.bitten;S.clearedCount=d.clearedCount||S.items.length;PHONE_LOG=d.log||[];hide('#title');show('#hud');gset(d.gauge||0);if(S.bitten)startTicker()}
+function restore(d){S.done=d.done||{};S.keys=d.keys||{};S.seen=d.seen||{};MEMO=d.memo||[];S.items=d.items||[];S.bitten=!!d.bitten;S.clearedCount=d.clearedCount||S.items.length;PHONE_LOG=d.log||[];hide('#title');show('#hud');gset(d.gauge||0);if(S.bitten)startTicker()}
 async function resumeFlow(){const j=sessionStorage.getItem('zg3jump');const d=loadSave();if(!d)return;
   if(j){sessionStorage.removeItem('zg3jump');restore(d);if(j==='lab'){await doorCode()}else if(j==='map'){openMap()}else{playZone(j)}return}
   const tb=$('#tbtns');tb.innerHTML='';const c=el('button','btn','▶ 이어서 하기');c.style.fontSize='40px';const n=el('button','btn gray','처음부터');n.style.fontSize='34px';
@@ -958,7 +1077,7 @@ async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncod
 const JUMPS=[['classroom','우리 교실'],['cafeteria','급식실'],['gym','체육관'],['broadcast','방송실'],['nurse','보건실'],['lab','과학 준비실 (문 비밀번호부터)']];
 JUMPS.forEach(([k,n],i)=>{const b=el('button','btn green',n);b.style.fontSize='28px';b.onclick=()=>teacherJump(k,i);$('#tjump').appendChild(b)});
 function teacherJump(k,i){const before=ORDER.slice(0,i);const done={};before.forEach(z=>done[z]=true);
-  const d={done,items:before,gauge:before.length>=3?35:0,bitten:before.length>=3,clearedCount:before.length,log:[],t:Date.now()};
+  if(i>=1){done.office=true;done.library=true}const d={done,keys:{key:1,card:1},seen:{office:1,library:1},items:before,gauge:before.length>=3?35:0,bitten:before.length>=3,clearedCount:before.length,log:[],t:Date.now()};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));sessionStorage.setItem('zg3jump',k)}catch(e){}location.reload()}
 
 /* ===== 입장 비밀번호: 가람쌤 그림은 비밀번호로 암호화되어 있어 맞는 비밀번호로만 열림 ===== */
