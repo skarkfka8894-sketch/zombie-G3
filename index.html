@@ -490,10 +490,22 @@ const Q={
   {type:'choice',who:'가람쌤',get img(){return TEACH},tag:'재해·재난과 안전',sit:'"지진 때 <b>엘리베이터</b> 안에 있다면? <b>모든 층의 버튼을 눌러</b> 가장 먼저 열리는 층에서 내린 뒤, <b>계단</b>을 이용해야 해."',
    tx:'지진 때 엘리베이터에서 내린 뒤에는 무엇으로 이동할까?',opts:['계단','다시 엘리베이터','창문'],ans:'계단',
    hint:'쌤 말 마지막 부분!',big:'계단으로 이동'},
+  {type:'choice',who:'가람쌤',get img(){return TEACH},tag:'재해·재난과 안전',sit:'"흔들림이 멈췄어! 이제 건물 밖으로 대피해야 해. 대피 장소는 <b>운동장처럼 넓고</b>, 머리 위에서 <b>떨어질 물건이 없는 곳</b>이 좋아."',
+   tx:'지진 흔들림이 멈춘 뒤 대피하기 좋은 곳은?',opts:['운동장처럼 넓고 떨어질 물건이 없는 곳','유리창 바로 옆','좁은 건물 사이 골목'],ans:'운동장처럼 넓고 떨어질 물건이 없는 곳',
+   hint:'쌤이 굵게 말한 두 가지 조건!',big:'넓은 곳 + 떨어질 물건 없음 = 운동장'},
+  {type:'choice',who:'가람쌤',get img(){return TEACH},tag:'재해·재난과 안전',sit:'준비실 창밖으로 학교 외벽의 X자 철골이 보인다. "저게 <b>내진 설비</b>야. 건물이 <b>지진에 무너지지 않게</b> 막아 주지."',
+   tx:'건물이 지진에 무너지는 것을 막기 위해 설치하는 것은?',opts:['내진 설비','에어컨','엘리베이터'],ans:'내진 설비',
+   hint:'쌤 말 속 굵은 네 글자!',big:'내진 = 지진을 견딤'},
+  {type:'choice',who:'가람쌤',get img(){return TEACH},tag:'재해·재난과 안전',sit:'"화산이 폭발하면 <b>화산재</b>가 날려 와. 그때는 <b>창문과 환기구를 막고</b>, 밖에 있었다면 <b>실내로 이동</b>해야 해."',
+   tx:'화산재가 날려 올 때 알맞은 행동은?',opts:['창문과 환기구를 막고 실내로 이동','밖에 나가 화산재 구경하기','창문 활짝 열기'],ans:'창문과 환기구를 막고 실내로 이동',
+   hint:'화산재가 안으로 못 들어오게!',big:'막기 + 실내로'},
+  {type:'choice',who:'가람쌤',get img(){return TEACH},tag:'재해·재난과 안전',sit:'"지하철에서 불이 나면 연기를 마시지 않게 <b>젖은 천</b>으로 <b>입과 코</b>를 막고, 불이 나지 않은 칸으로 이동해. 안내 방송을 잘 따르고!"',
+   tx:'지하철 화재 때 입과 코를 무엇으로 막을까?',opts:['젖은 천','마른 종이','아무것도 안 막는다'],ans:'젖은 천',
+   hint:'쌤 말 속 굵은 글씨!',big:'젖은 천'},
   {type:'sort',who:'가람쌤',get img(){return TEACH},tag:'재해·재난과 안전',sit:'"재해·재난은 두 가지로 나눌 수 있어. 지진, 태풍, 폭염처럼 <b>자연 현상</b>으로 생기면 <b>자연 재해·재난</b>, 화재, 감염병 확산처럼 <b>사람의 활동</b>으로 생기면 <b>사회 재해·재난</b>이야."',
    tx:'카드를 하나씩 보고, 자연 재해·재난인지 사회 재해·재난인지 골라 보자.',bins:['자연 재해·재난','사회 재해·재난'],
-   cards:[['🌍 지진','자연 재해·재난'],['🌀 태풍','자연 재해·재난'],['🔥 건물 화재','사회 재해·재난'],['🦠 감염병 확산','사회 재해·재난'],['☀️ 폭염','자연 재해·재난']],
-   hint:'자연이 일으킨 것인지, 사람 활동 때문에 생긴 것인지 생각해 봐.',big:'지진·태풍·폭염 = 자연, 화재·감염병 확산 = 사회'}
+   cards:[['🌍 지진','자연 재해·재난'],['🌀 태풍','자연 재해·재난'],['🔥 건물 화재','사회 재해·재난'],['🦠 감염병 확산','사회 재해·재난'],['☀️ 폭염','자연 재해·재난'],['🌊 지진 해일','자연 재해·재난']],
+   hint:'자연이 일으킨 것인지, 사람 활동 때문에 생긴 것인지 생각해 봐.',big:'지진·태풍·폭염·지진 해일 = 자연, 화재·감염병 확산 = 사회'}
  ]
 };
 
@@ -553,7 +565,7 @@ async function wsNext(){
 function wsAsync(n){return new Promise(r=>wsShow(n,r))}
 /* ===== 보완판: 그림 있는지 확인 (없으면 임시 그림) ===== */
 const IMGOK=new Set();
-['ob_desk','ob_light','f_minjun','fz_minjun','f_seoyeon','fz_seoyeon','f_jiho','fz_jiho','f_haeun','fz_haeun','f_doyun','fz_doyun','boss_z','boss_h','office','library','k_key','k_card',
+['ob_desk','ob_light','f_minjun','fz_minjun','f_seoyeon','fz_seoyeon','f_jiho','fz_jiho','f_haeun','fz_haeun','f_doyun','fz_doyun','boss_z','boss_h','tsunami','office','library','k_key','k_card',
  'c_class1','c_class2','c_cafe1','c_cafe2','c_gym1','c_gym2','c_broad1','c_broad2','c_nurse1','c_nurse2'].forEach(n=>{const i=new Image();i.onload=()=>IMGOK.add(n);i.src=n+'.webp'});
 const pick=(n,fb)=>IMGOK.has(n)?n+'.webp':fb;
 
@@ -925,7 +937,24 @@ const SCARE={
  async broadcast(){await say('','방송실. 벽 스피커에서 지지직… 지지직…',{nows:true,btn:'귀 기울인다'});sfx.crackle();await sleep(800);await popScare('z_dj.webp','📢 "수업… 시간에… 자면… 안 돼…"',{from:'zoom',x:800,h:900,voice:'수업 시간에… 자면… 안 돼…'})},
  async nurse(){await say('','보건실. 닫힌 커튼 뒤에서 그림자가 꿈틀거린다.',{nows:true,btn:'커튼을 연다'});await popScare('z_mask.webp','"체온… 재 주세요…" 🌡️',{x:1100,h:900,flip:true,voice:'체온… 재 주세요…'});await say('','깜짝이야! 마스크 쓴 좀비는 다시 커튼 뒤로 들어가 누워 버렸다. 침대 옆에 반 친구 도윤이가 서 있다.',{nows:true})},
 };
-const AFTER={classroom:async()=>{await say('','교탁 위에 찢어진 종이 조각들이 흩어져 있다. 가람쌤 교무수첩이다!',{nows:true,btn:'맞춰 본다'});await mgJigsaw()},cafeteria:async()=>{},gym:async()=>{},broadcast:async()=>{},nurse:async()=>{}};
+const DISQ=[
+  {type:'choice',who:'📺 긴급 재난 방송',img:'tsunami.webp',tag:'재해·재난과 안전',sit:'앵커: "속보입니다! <b>바다 밑에서 큰 지진</b>이 일어나 거대한 파도가 해안으로 밀려오고 있습니다. 이 파도를 <b>지진 해일(쓰나미)</b>이라고 합니다!"',
+   tx:'바다 밑 지진 때문에 밀려오는 거대한 파도는?',opts:['지진 해일(쓰나미)','태풍','황사'],ans:'지진 해일(쓰나미)',hint:'앵커 말 끝부분 굵은 글씨!',big:'지진 해일 = 쓰나미'},
+  {type:'choice',who:'📺 긴급 재난 방송',img:'tsunami.webp',tag:'재해·재난과 안전',sit:'앵커: "해운대 해수욕장에 계신 분들은 지금 즉시 <b>바닷가에서 멀리, 높은 곳으로</b> 대피하십시오! 파도를 구경하면 절대 안 됩니다!"',
+   tx:'해수욕장에서 지진 해일 경보가 울리면?',opts:['바닷가에서 멀리, 높은 곳으로 빨리 대피','파도 구경하러 가기','모래성 지키기'],ans:'바닷가에서 멀리, 높은 곳으로 빨리 대피',hint:'파도가 닿지 않는 곳은 어디일까?',big:'멀리 + 높은 곳'},
+  {type:'choice',who:'📺 긴급 재난 방송',img:'tsunami.webp',tag:'재해·재난과 안전',sit:'앵커: "이어서 기상 소식입니다. 내일은 태풍이 올라옵니다. <b>기상 예보를 꼭 확인</b>하시고, <b>외출을 자제</b>하며 <b>비상 물품</b>을 준비해 주세요."',
+   tx:'태풍이 온다는 예보가 나오면 어떻게 할까?',opts:['예보 확인, 외출 자제, 비상 물품 준비','우산 들고 바닷가 산책','창문 활짝 열어 두기'],ans:'예보 확인, 외출 자제, 비상 물품 준비',hint:'앵커가 굵게 말한 세 가지!',big:'확인 + 자제 + 준비'}
+];
+async function disasterNews(){
+  setScene('tsunami.webp','📺 긴급 재난 방송');sfx.no();shake();
+  const bn=el('div','');bn.style.cssText='position:absolute;left:0;right:0;top:150px;background:#c4161c;color:#fff;font-size:46px;font-weight:900;padding:14px 40px;z-index:3;box-shadow:0 6px 0 #000;white-space:nowrap;overflow:hidden';
+  bn.innerHTML='🚨 속보 · 해운대 앞바다 <span style="color:#ffd54a">지진 해일 경보</span> · 즉시 높은 곳으로 대피';$('#sprites').appendChild(bn);
+  speak('속보입니다! 지진 해일 경보!',1,1);
+  await say('','갑자기 방송실 TV가 저절로 켜졌다! 빨간 자막이 번쩍인다.\n"긴급 재난 방송입니다!" 좀비보다 더 큰 게 오고 있다…?!',{nows:true,btn:'뉴스 보기'});
+  for(const q of DISQ)await ask(q,'📺 긴급 재난 방송','tsunami.webp');
+  await say('','휴… 다행히 우리 학교는 바닷가에서 멀다! 하은이가 웃는다. "재난 방송도 잘 들어야 살아남는구나!"',{nows:true,btn:'확인'});
+  setScene('broadcast.webp','📍 방송실')}
+const AFTER={classroom:async()=>{await say('','교탁 위에 찢어진 종이 조각들이 흩어져 있다. 가람쌤 교무수첩이다!',{nows:true,btn:'맞춰 본다'});await mgJigsaw()},cafeteria:async()=>{},gym:async()=>{},broadcast:disasterNews,nurse:async()=>{}};
 
 /* ===== 물리는 사건 ===== */
 async function bite(){
