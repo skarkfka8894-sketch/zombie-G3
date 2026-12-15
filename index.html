@@ -194,7 +194,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .bosshp .hb{height:26px;background:#333;border-radius:13px;overflow:hidden;margin-top:6px}.bosshp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f33,#f93);transition:width .6s}
 .spr-p{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#dfffb0,#5ee08a);animation:sprayp .9s ease-out forwards;z-index:6}
 @keyframes sprayp{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
-.obs{pointer-events:none}.obs svg{width:100%;height:100%;filter:drop-shadow(0 10px 8px rgba(0,0,0,.7))}.obs b{position:absolute;left:22%;top:-56px;transform:translateX(-50%);font-size:44px;color:#ffd54a;text-shadow:3px 3px 0 #000;white-space:nowrap;opacity:0}.obs.warn b{opacity:1;animation:pulse .5s infinite}
+.obs{pointer-events:none}.obs[data-k="light"] b{top:45%;left:14%}.obs svg{width:100%;height:100%;filter:drop-shadow(0 10px 8px rgba(0,0,0,.7))}.obs b{position:absolute;left:22%;top:-56px;transform:translateX(-50%);font-size:44px;color:#ffd54a;text-shadow:3px 3px 0 #000;white-space:nowrap;opacity:0}.obs.warn b{opacity:1;animation:pulse .5s infinite}
 @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.12)}}
 .morph{animation:morph .5s infinite}@keyframes morph{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.04)}}
 /* 학습지 알림 */
@@ -622,7 +622,7 @@ const BOSSQ=[
  {type:'choice',tag:'날씨와 바다',sit:'반장 좀비: "바람아… 불어라… 어느 쪽으로…?"',tx:'바람은 어디에서 어디로 불까?',opts:['기압이 높은 곳 → 낮은 곳','기압이 낮은 곳 → 높은 곳','바다 → 하늘','땅속 → 땅 위'],ans:'기압이 높은 곳 → 낮은 곳',hint:'방송실 단서: 일기도 H → L',big:'높은 곳 → 낮은 곳'},
  {type:'choice',tag:'생식과 유전',sit:'반장 좀비: "우리 엄마도… 나도… 쌍꺼풀…"',tx:'부모의 특징이 자녀에게 전해지는 것은?',opts:['유전','소화','증발','호흡'],ans:'유전',hint:'보건실 단서: 가족사진',big:'부모를 닮는 것! 유전'}];
 async function bossFight(){setScene('lab.webp','📍 과학 준비실 앞');show('#hud');
-  const bz=spr(pick('boss_z','z_pe.webp'),800,920,IMGOK.has('boss_z')?860:820,'sway zgreen');bz.style.zIndex=2;
+  const bz=spr(pick('boss_z','z_pe.webp'),800,940,IMGOK.has('boss_z')?660:640,'sway zgreen');bz.style.zIndex=2;
   sfx.growl();shake();speak('크아아아! 여긴 못 지나간다!',.3,.6);
   const hp=el('div','bosshp',`<b>👑 반장 좀비</b><div class="hb"><i id="bhp"></i></div>`);$('#sprites').appendChild(hp);
   await say('','준비실 문 앞을 거대한 그림자가 막아섰다! 팔에 빨간 완장… 우리 반 <b>반장</b>이다!\n"크아아! 여긴… 못 지나간다…!"',{btn:'치료제 스프레이 꺼내기'});
@@ -883,8 +883,9 @@ function mgRunner(){return new Promise(res=>{
       else{const o=el('div','obs',obImg(k)+`<b>${k==='desk'?'⬆ 점프!':'⬇ 숙여!'}</b>`);o.dataset.k=k;o.dataset.p=0;o.style.cssText='position:absolute;z-index:3';body.insertBefore(o,me);obs.push(o)}}
     for(const z of zs.slice()){let p=+z.dataset.p+(T0?.2:.019);z.dataset.p=p;const l=+z.dataset.l;const xx=800+(LX[l]-800)*p,yy=60+p*560,h=80+p*260;z.style.left=(xx-h*.3)+'px';z.style.top=(yy-h+120)+'px';z.style.height=h+'px';
       if(p>=1){if(l===lane&&!window.__mgAuto){hits++;gset(S.gauge+3);sfx.no();shake()}z.remove();zs.splice(zs.indexOf(z),1)}}
-    for(const o of obs.slice()){let p=+o.dataset.p+(T0?.2:.017);o.dataset.p=p;const k=o.dataset.k;const w=160+p*1000;
-      if(k==='desk'){const h=w*.38;o.style.left=(800-w/2)+'px';o.style.width=w+'px';o.style.height=h+'px';o.style.top=(330+p*560-h)+'px'}
+    for(const o of obs.slice()){let p=+o.dataset.p+(T0?.2:.017);o.dataset.p=p;const k=o.dataset.k;const IMG=IMGOK.has('ob_'+k);const w=IMG?140+p*760:160+p*1000;
+      if(IMG){const h=w*(k==='desk'?.72:.91);o.style.left=(800-w/2)+'px';o.style.width=w+'px';o.style.height=h+'px';o.style.top=(k==='desk'?(330+p*560-h):(120+p*200-h*.45))+'px'}
+      else if(k==='desk'){const h=w*.38;o.style.left=(800-w/2)+'px';o.style.width=w+'px';o.style.height=h+'px';o.style.top=(330+p*560-h)+'px'}
       else{const h=w*.33;o.style.left=(800-w/2)+'px';o.style.width=w+'px';o.style.height=h+'px';o.style.top=(150+p*180-h*.4)+'px'}
       o.classList.toggle('warn',p>.35);
       if(p>=1){const ok=window.__mgAuto||(act===(k==='desk'?'jump':'duck')&&Date.now()<actUntil);
