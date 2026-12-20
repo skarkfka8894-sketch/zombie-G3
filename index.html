@@ -195,7 +195,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .spr-p{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#dfffb0,#5ee08a);animation:sprayp .9s ease-out forwards;z-index:6}
 @keyframes sprayp{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 .obs{pointer-events:none}.obs svg{width:100%;height:100%;filter:drop-shadow(0 10px 8px rgba(0,0,0,.7))}.obs b{position:absolute;right:100%;top:0;margin-right:14px;transform:none;font-size:44px;color:#ffd54a;text-shadow:3px 3px 0 #000;white-space:nowrap;opacity:0}.obs.warn b{opacity:1;animation:pulse .5s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes lunge{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .morph{animation:morph .5s infinite}@keyframes morph{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.04)}}
 /* 학습지 알림 */
 #ws{z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
@@ -585,7 +585,7 @@ async function wsNext(){
 function wsAsync(n){return new Promise(r=>wsShow(n,r))}
 /* ===== 보완판: 그림 있는지 확인 (없으면 임시 그림) ===== */
 const IMGOK=new Set();
-['ob_desk','ob_desk2','ob_light','f_minjun','fz_minjun','f_seoyeon','fz_seoyeon','f_jiho','fz_jiho','f_haeun','fz_haeun','f_doyun','fz_doyun','boss_z','boss_h','tsunami','office','library','k_key','k_card',
+['ob_desk','ob_desk2','ob_light','ob_zombie','f_minjun','fz_minjun','f_seoyeon','fz_seoyeon','f_jiho','fz_jiho','f_haeun','fz_haeun','f_doyun','fz_doyun','boss_z','boss_h','tsunami','office','library','k_key','k_card',
  'c_class1','c_class2','c_cafe1','c_cafe2','c_gym1','c_gym2','c_broad1','c_broad2','c_nurse1','c_nurse2'].forEach(n=>{const i=new Image();i.onload=()=>IMGOK.add(n);i.src=n+'.webp'});
 const pick=(n,fb)=>IMGOK.has(n)?n+'.webp':fb;
 
@@ -898,12 +898,12 @@ function mgRunner(){return new Promise(res=>{
   const bl=el('button','mgbtn btn green','◀');bl.style.cssText+=';left:60px;bottom:60px';const br=el('button','mgbtn btn green','▶');br.style.cssText+=';right:60px;bottom:60px';
   bl.onclick=()=>{lane=Math.max(0,lane-1);pl()};br.onclick=()=>{lane=Math.min(2,lane+1);pl()};body.append(bl,br);
   const pr=el('div','');pr.style.cssText='position:absolute;left:420px;right:420px;top:40px;height:22px;background:rgba(0,0,0,.6);border:3px solid #ffd54a;border-radius:14px;overflow:hidden';pr.innerHTML='<div id="rb" style="height:100%;width:0;background:#ffd54a"></div>';body.appendChild(pr);
-  // 옆으로 쓰러진 책상(앞에서 본 모습: 책상 판이 낮은 벽처럼) / 매달린 형광등
+  // 옆으로 쓰러진 책상(앞에서 본 모습) / 머리 높이로 덤벼드는 좀비(light 키 그대로 씀)
   const OBSVG={desk:`<svg viewBox="0 0 260 150"><rect x="6" y="138" width="248" height="10" rx="5" fill="rgba(0,0,0,.45)"/><rect x="18" y="8" width="16" height="70" fill="#6b747c" transform="rotate(-14 26 40)"/><rect x="226" y="8" width="16" height="70" fill="#6b747c" transform="rotate(14 234 40)"/><rect x="6" y="40" width="248" height="100" rx="8" fill="#c98a4b" stroke="#5a3a1c" stroke-width="6"/><path d="M20 62h220M20 90h220M20 118h220" stroke="#a96f37" stroke-width="3" opacity=".7"/><rect x="6" y="40" width="248" height="14" rx="6" fill="#8d959c"/><rect x="40" y="70" width="60" height="10" rx="3" fill="#fff" opacity=".55" transform="rotate(-4 70 75)"/><circle cx="200" cy="100" r="9" fill="#4c7bd9"/></svg>`,
    light:`<svg viewBox="0 0 300 150"><line x1="60" y1="0" x2="70" y2="96" stroke="#333" stroke-width="4"/><line x1="240" y1="0" x2="232" y2="86" stroke="#333" stroke-width="4"/><g transform="rotate(6 150 100)"><rect x="10" y="86" width="280" height="26" rx="6" fill="#8d959c" stroke="#555" stroke-width="4"/><rect x="22" y="108" width="256" height="14" rx="7" fill="#f4fbff"/><rect x="22" y="108" width="256" height="14" rx="7" fill="#bfefff" opacity=".7"><animate attributeName="opacity" values=".9;.1;.9;.2;.9" dur=".5s" repeatCount="indefinite"/></rect></g><path d="M240 124 l8 12 l-10 0 l12 14" stroke="#ffe066" stroke-width="5" fill="none"/></svg>`};
-  const OBF={desk:'ob_desk2',light:'ob_light'};const obImg=k=>IMGOK.has(OBF[k])?`<img src="${OBF[k]}.webp" style="width:100%;height:100%;object-fit:contain;object-position:bottom">`:OBSVG[k];
-  // 실제 크기(내 키 330 기준): 책상 높이 150, 형광등 바닥은 바닥에서 225 위
-  const OB={desk:{w:210,h:120,lift:0},light:IMGOK.has('ob_light')?{w:240,h:218,lift:175}:{w:240,h:120,lift:175}};
+  const OBF={desk:'ob_desk2',light:'ob_zlunge'};const obImg=k=>k==='light'?`<img src="${IMGOK.has('ob_zombie')?'ob_zombie':'ob_zlunge'}.webp" style="width:100%;height:100%;object-fit:contain;object-position:bottom;animation:lunge .5s ease-in-out infinite">`:IMGOK.has(OBF[k])?`<img src="${OBF[k]}.webp" style="width:100%;height:100%;object-fit:contain;object-position:bottom">`:OBSVG[k];
+  // 실제 크기(내 키 260 기준): 책상 높이 120, 덤비는 좀비 바닥은 바닥에서 170 위
+  const OB={desk:IMGOK.has('ob_desk2')?{w:250,h:104,lift:0}:{w:210,h:120,lift:0},light:IMGOK.has('ob_zombie')?{w:270,h:200,lift:165}:{w:250,h:220,lift:170}};
   let act=null,actUntil=0;const AIR=T0?99999:700;
   const meImg=me.querySelector('img');
   const doAct=a=>{if(Date.now()<actUntil)return;act=a;actUntil=Date.now()+AIR;sfx.step();
@@ -913,7 +913,7 @@ function mgRunner(){return new Promise(res=>{
   const bj=el('button','mgbtn btn','⬆ 점프');bj.style.cssText+=';left:260px;bottom:60px;background:#ffd54a';bj.onclick=()=>doAct('jump');
   const bd=el('button','mgbtn btn','⬇ 숙이기');bd.style.cssText+=';right:260px;bottom:60px;background:#7fd0ff';bd.onclick=()=>doAct('duck');body.append(bj,bd);[bl,br,bj,bd].forEach(b=>b.style.zIndex=10);
   const key=e=>{if(!$('#rb')){removeEventListener('keydown',key);return}if(e.key==='ArrowLeft')bl.onclick();if(e.key==='ArrowRight')br.onclick();if(e.key==='ArrowUp'||e.key===' ')doAct('jump');if(e.key==='ArrowDown')doAct('duck')};addEventListener('keydown',key);
-  $('#mgd').innerHTML='◀ ▶ 줄 바꿔 피하기 · 내 줄에 🪑 책상이 오면 <b>⬆ 점프</b> · 💡 형광등이 오면 <b>⬇ 숙이기</b>!';
+  $('#mgd').innerHTML='◀ ▶ 줄 바꿔 피하기 · 내 줄에 🪑 책상이 오면 <b>⬆ 점프</b> · 🧟 좀비가 덤벼들면 <b>⬇ 숙이기</b>!';
   const zs=[],obs=[];let t=0,hits=0;const DUR=T0?40:600;  // 30초
   const PLAN=['desk','z','light','z','desk','z','light','desk','z','light','z','desk','light','z','desk','light','z'];let pi=0;
   const bump=(txt)=>{hits++;gset(S.gauge+3);sfx.no();shake();const m=el('div','bigtxt',txt);m.style.top='300px';m.style.fontSize='54px';m.style.zIndex=9;body.appendChild(m);setTimeout(()=>m.remove(),700)};
@@ -933,7 +933,7 @@ function mgRunner(){return new Promise(res=>{
       o.classList.toggle('warn',p>.3&&p<1&&l===lane);o.classList.toggle('mine',l===lane);
       if(p>=1&&!o.dataset.done){o.dataset.done=1;o.style.zIndex=6;o.style.transition='opacity .2s';o.style.opacity=0;
         if(l===lane){const ok=window.__mgAuto||(act===(k==='desk'?'jump':'duck')&&Date.now()<actUntil);
-          if(ok)good(k==='desk'?'휙! 넘었다!':'휴! 피했다!');else{bump(k==='desk'?'쿵! 책상에 걸렸다!':'퍽! 형광등에 부딪혔다!');o.remove();obs.splice(obs.indexOf(o),1);continue}}}
+          if(ok)good(k==='desk'?'휙! 넘었다!':'휴! 피했다!');else{bump(k==='desk'?'쿵! 책상에 걸렸다!':'으악! 좀비한테 붙잡혔다!');o.remove();obs.splice(obs.indexOf(o),1);continue}}}
       if(p>=1.06){o.remove();obs.splice(obs.indexOf(o),1)}}
     meImg.style.opacity=(obs.some(o=>+o.dataset.l===lane&&+o.dataset.p>.15&&+o.dataset.p<.97)||zs.some(z=>+z.dataset.l===lane&&+z.dataset.p>.15&&+z.dataset.p<.97))?.45:1;
     if(t>=DUR){clearInterval(iv);removeEventListener('keydown',key);$('#mg').style.background='';horde('near').then(()=>mgWin(hits?`도착! (${hits}번 부딪혔다)`:'도착! 한 번도 안 부딪혔다!')).then(res)}},50);
